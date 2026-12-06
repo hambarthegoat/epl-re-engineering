@@ -1,0 +1,39 @@
+# Development composition: one container, SQLite, php artisan serve.
+#
+#   docker compose -f docker-compose.dev.yml up --build
+#   docker compose -f docker-compose.dev.yml exec app vendor/bin/pest
+#
+# Source is bind-mounted so code edits are live. vendor/, node_modules/ and the
+# database live in named volumes so the host working tree stays clean.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/dev/Dockerfile
+    image: social-network-laravel:dev
+    ports:
+      - '${APP_PORT:-8088}:8000'
+    environment:
+      APP_ENV: local
+      APP_DEBUG: 'true'
+      APP_URL: http://localhost:${APP_PORT:-8088}
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /data/database.sqlite
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      BROADCAST_CONNECTION: log
+      MAIL_MAILER: log
+      TELESCOPE_ENABLED: 'false'
+      PULSE_ENABLED: 'false'
+      SEED_ADMIN_PASSWORD: '${SEED_ADMIN_PASSWORD:-Admin-Demo-2026!}'
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
+      - dbdata:/data
+
+volumes:
+  vendor:
+  node_modules:
+  dbdata:

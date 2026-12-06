@@ -2,8 +2,7 @@
 
 namespace App\Actions\Fortify;
 
-use App\Models\User as ApplicationUser;
-use Illuminate\Foundation\Auth\User;
+use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -35,40 +34,79 @@ final class CreateNewUser implements CreatesNewUsers
     {
         $input['email'] = $this->normalizer->email($input['email'] ?? '');
 
-        if (! $this->registration->permitsSelfRegistration()
-            || ($this->registration->requiresInvitation() && ! $this->invitations->valid($input['email'], $input['invitation_token'] ?? null))) {
+        if (! $this->registrationIsOpenFor($input)) {
             throw ValidationException::withMessages(['email' => [__('Registration is not available for this request.')]]);
         }
 
-        /** @var class-string<ApplicationUser> $userModel */
-        $userModel = config('auth.providers.users.model');
+        $this->validate($input);
 
-        Validator::make($input, [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', Rule::unique($userModel)],
-            'password' => $this->passwordRules(),
-        ])->validate();
-
-        $user = DB::transaction(function () use ($userModel, $input): ApplicationUser {
-            /** @var ApplicationUser $user */
-            $user = $userModel::create([
-                'name' => $input['name'],
-                'email' => $input['email'],
-                'password' => Hash::make($input['password']),
-            ]);
-
-            $team = $user->ownedTeams()->create([
-                'name' => $user->name."'s Team",
-                'personal_team' => true,
-            ]);
-
-            $user->forceFill(['current_team_id' => $team->getKey()])->save();
-
-            return $user;
-        });
+        $user = DB::transaction(fn (): User => $this->createUserWithPersonalTeam($input));
 
         event(new IdentityEvent('identity.registered', $user->getAuthIdentifier()));
 
         return $user;
+    }
+
+    /**
+     * Self-registration must be enabled, and when an invitation is required
+     * the token must match the (normalised) email address.
+     *
+     * @param  array<string, string>  $input
+     */
+    private function registrationIsOpenFor(array $input): bool
+    {
+        if (! $this->registration->permitsSelfRegistration()) {
+            return false;
+        }
+
+        if (! $this->registration->requiresInvitation()) {
+            return true;
+        }
+
+        return $this->invitations->valid($input['email'], $input['invitation_token'] ?? null);
+    }
+
+    /**
+     * @param  array<string, string>  $input
+     *
+     * @throws ValidationException
+     */
+    private function validate(array $input): void
+    {
+        Validator::make($input, [
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', Rule::unique($this->userModel())],
+            'password' => $this->passwordRules(),
+        ])->validate();
+    }
+
+    /**
+     * @param  array<string, string>  $input
+     */
+    private function createUserWithPersonalTeam(array $input): User
+    {
+        $userModel = $this->userModel();
+
+        /** @var User $user */
+        $user = $userModel::create([
+            'name' => $input['name'],
+            'email' => $input['email'],
+            'password' => Hash::make($input['password']),
+        ]);
+
+        $team = $user->ownedTeams()->create([
+            'name' => $user->name."'s Team",
+            'personal_team' => true,
+        ]);
+
+        $user->forceFill(['current_team_id' => $team->getKey()])->save();
+
+        return $user;
+    }
+
+    /** @return class-string<User> */
+    private function userModel(): string
+    {
+        return config('auth.providers.users.model');
     }
 }

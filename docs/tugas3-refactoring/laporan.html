@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Tugas 3 EPL: Refactoring dan Testing</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm; }
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 11pt; line-height: 1.5; color: #111; max-width: 170mm; margin: 0 auto; }
+  h1 { font-size: 18pt; margin: 0 0 4px; }
+  h2 { font-size: 14pt; margin: 28px 0 8px; border-bottom: 1px solid #999; padding-bottom: 3px; }
+  h3 { font-size: 11.5pt; margin: 18px 0 6px; }
+  p { margin: 6px 0; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 10pt; }
+  th, td { border: 1px solid #999; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  table.smells { table-layout: fixed; }
+  table.smells code { overflow-wrap: anywhere; }
+  table.smells th:nth-child(1), table.smells td:nth-child(1) { width: 4%; }
+  table.smells th:nth-child(2), table.smells td:nth-child(2) { width: 26%; }
+  table.smells th:nth-child(3), table.smells td:nth-child(3) { width: 16%; }
+  table.smells th:nth-child(4), table.smells td:nth-child(4) { width: 54%; }
+  table.header { width: auto; margin: 10px 0 18px; font-size: 10.5pt; }
+  table.header td { border: none; padding: 1px 14px 1px 0; white-space: nowrap; }
+  table.header td:nth-child(2) { white-space: normal; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; line-height: 1.3; background: #f5f5f5; border: 1px solid #ccc; padding: 6px 8px; white-space: pre-wrap; margin: 4px 0 10px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; }
+  .meta { color: #444; margin-bottom: 6px; }
+  .pair > div { margin-bottom: 4px; }
+  .pair .lbl { font-size: 9pt; color: #444; margin: 0; }
+  .page-break { page-break-before: always; }
+  ul, ol { margin: 4px 0 8px 22px; padding: 0; }
+  li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<h1>Refactoring dan Testing terhadap Studi Kasus</h1>
+<p class="meta">Tugas 3</p>
+<table class="header">
+<tr><td>Mata Kuliah</td><td>: Evolusi Perangkat Lunak</td></tr>
+<tr><td>Kelompok</td><td>: 9</td></tr>
+<tr><td>Anggota Kelompok</td><td>: Muhammad Ilham Akbar (5053241009)</td></tr>
+<tr><td></td><td>&nbsp; Muhammad Rasya Alghifari (5053241004)</td></tr>
+<tr><td></td><td>&nbsp; Alief Rif'an Madani (5053241013)</td></tr>
+<tr><td>Studi Kasus</td><td>: Liberu Social Network (Laravel 13, Filament 5, PHP 8.5)</td></tr>
+<tr><td>Repositori</td><td>: <code>liberusoftware/project-social-network-laravel-filament</code>, commit awal <code>b8149cb2</code></td></tr>
+</table>
+
+<h2>1. Kondisi Kode Sebelum Refactoring</h2>
+
+<h3>1.1 Gambaran sistem</h3>
+<p>Repositori ini bekerja sebagai <em>composition host</em>. Artinya, hampir semua logika aplikasi ada di paket modul, bukan di repositori ini. Ada 103 paket modul di <code>modules/</code> dan 4 paket tema di <code>themes/</code>, total sekitar 22 ribu baris dan 459 kelas. Kode milik repositori ini sendiri kecil: 10 kelas di <code>app/</code>, satu berkas rute, dan empat seeder.</p>
+<p>Paket modul adalah hasil instalasi Composer. Isinya akan ditimpa setiap kali <code>composer update</code> dijalankan. Karena itu refactoring difokuskan pada kode host, yaitu kode yang memang dimiliki repositori ini.</p>
+
+<p>Sistem dijalankan pertama kali lewat Docker supaya tidak perlu memasang PHP, Composer, dan Node di komputer. Kami membuat <code>docker/dev/Dockerfile</code> dan <code>docker-compose.dev.yml</code>: satu container, basis data SQLite, server <code>php artisan serve</code> di port 8088. Skrip entrypoint memasang dependensi, membangun aset Vite, lalu menjalankan migrasi dan seeder. Semua langkah aman dijalankan berulang.</p>
+<p>Saat pertama dijalankan ada satu masalah. <code>composer.lock</code> mengunci paket <code>organizations-teams</code> versi 1.10.1, tetapi versi yang tersimpan di Git adalah 1.4.1. Versi 1.10.1 membawa migrasi untuk tabel yang tidak ada di aplikasi ini (<code>contacts</code>), sehingga migrasi gagal. Kami kembalikan ke versi yang tersimpan di Git dan memakainya sebagai baseline, karena itulah kode yang sebenarnya di-commit.</p>
+
+<h3>1.2 Pengukuran baseline</h3>
+<p>Pengukuran dilakukan pada <code>app/</code>, <code>routes/web.php</code>, dan <code>database/seeders</code> dengan tiga alat: phploc (ukuran dan kompleksitas), phpcpd (duplikasi), dan PHPMD (deteksi smell). Ambang PHPMD sengaja diturunkan agar metode berukuran sedang ikut terlihat: cyclomatic complexity 5, NPath 16, panjang metode 25 baris.</p>
+<table>
+<tr><th>Metrik</th><th>Nilai awal</th></tr>
+<tr><td>Baris kode (LOC) / kelas / metode</td><td>937 / 14 / 33</td></tr>
+<tr><td>Panjang metode maksimum</td><td>12 LLOC</td></tr>
+<tr><td>Cyclomatic complexity rata-rata per metode / maksimum</td><td>2,17 / 8</td></tr>
+<tr><td>Duplikasi (phpcpd)</td><td>2 klon, 25 baris, 2,61%</td></tr>
+<tr><td>Pelanggaran PHPMD</td><td>24</td></tr>
+<tr><td>Test suite host (Pest)</td><td>263 lulus, 12 dilewati, 936 asersi</td></tr>
+</table>
+
+<h3>1.3 Code smell yang teridentifikasi</h3>
+<table class="smells">
+<tr><th>#</th><th>Lokasi</th><th>Smell</th><th>Bukti</th></tr>
+<tr><td>S1</td><td><code>AdminPanelProvider</code>, <code>AppPanelProvider</code></td><td>Duplicated Code, Long Method</td><td>phpcpd menemukan 25 baris yang sama persis di kedua kelas: daftar 11 middleware, widget, dan menu pengguna. Metode <code>panel()</code> panjangnya 54 dan 51 baris. Masing-masing kelas bergantung pada 26 dan 21 kelas lain.</td></tr>
+<tr><td>S2</td><td><code>SocialNetworkAuthorizationServiceProvider::boot()</code></td><td>Long Conditional, Duck Typing, Magic String</td><td>Satu closure dengan CC 11 dan NPath 144. Memakai <code>method_exists($user, 'isAdmin')</code> padahal sudah ada kontrak <code>ObservabilityActor</code>. String <code>'social-network.'</code> dan <code>'public'</code> ditulis langsung di beberapa tempat.</td></tr>
+<tr><td>S3</td><td><code>CreateNewUser::create()</code></td><td>Long Method, Complex Conditional, Confusing Alias</td><td>40 baris yang mencampur cek kebijakan, validasi, penyimpanan, dan event. Satu kondisi <code>if</code> berisi tiga klausa. Ada alias <code>User as ApplicationUser</code> berdampingan dengan <code>Illuminate\...\User</code>, mudah tertukar.</td></tr>
+<tr><td>S4</td><td><code>SetupAccount</code> (halaman Livewire)</td><td>Long Method, Side Effect in Mount, Dead Code</td><td><code>mount()</code> 27 baris: memperbaiki <code>current_team_id</code>, membaca config provider, lalu menyusun status provider. <code>array_values()</code> dipanggil dua kali. Properti publik <code>$providers</code>, <code>$connectedProviders</code> dan metode <code>providerLabel()</code> tidak pernah dipakai view.</td></tr>
+<tr><td>S5</td><td><code>routes/web.php</code></td><td>Logic in Route Closure</td><td>Keputusan ke mana pengguna diarahkan setelah login (super admin, onboarding, atau dashboard) ditulis langsung di closure rute, sehingga tidak bisa diuji sendiri.</td></tr>
+<tr><td>S6</td><td><code>ThemeColors::forSite()</code></td><td>Primitive Obsession, Rebuilt Constant</td><td>Peta 22 warna dibuat ulang setiap kali metode dipanggil. Nilai fallback tersembunyi di ujung ekspresi.</td></tr>
+<tr><td>S7</td><td><code>UserSeeder::run()</code></td><td>Long Method</td><td>41 baris, CC 8, NPath 48. Satu metode membuat admin, memindahkan kepemilikan tim, menghapus akun placeholder, menetapkan peran, dan mencetak kata sandi.</td></tr>
+</table>
+<p>Ada beberapa temuan lain yang kami catat tetapi tidak diubah. <code>PanelNavigation</code> mengubah properti statis kelas paket lewat Reflection dan menyimpan nama kelas sebagai string; akibatnya entri untuk <code>RoleResource</code> tidak berpengaruh dan menu Roles tetap muncul di grup "Filament Shield". Model <code>User</code> punya tiga metode cek admin dengan arti berbeda (<code>isAdmin</code>, <code>hasAdminAccess</code>, <code>isSuperAdmin</code>). Dokumen <code>CLAUDE.md</code>, <code>AGENTS.md</code>, dan <code>GEMINI.md</code> isinya hampir sama dan menyebut "app/ berisi tepat lima berkas" padahal ada sepuluh. Direktori <code>.docker/config/config</code> dan berkas <code>supervisord.reverb.conf.1</code> adalah sisa salinan.</p>
+
+<h2>2. Strategi Refactoring</h2>
+<p>Kami memakai refactoring kecil dan bertahap, dengan tes sebagai jaring pengaman, mengikuti katalog Fowler. Urutannya:</p>
+<ol>
+<li>Jalankan seluruh test suite dan catat hasilnya sebagai baseline.</li>
+<li>Tulis <em>characterization test</em> untuk perilaku yang belum dipastikan oleh tes yang ada.</li>
+<li>Terapkan satu teknik untuk satu smell.</li>
+<li>Jalankan tes yang terkait. Jika lulus, lanjut ke smell berikutnya.</li>
+<li>Setelah semua selesai, jalankan suite penuh, Pint, dan PHPStan, lalu bandingkan tampilan UI.</li>
+</ol>
+<table>
+<tr><th>Smell</th><th>Teknik</th><th>Alasan pemilihan</th></tr>
+<tr><td>S1</td><td>Extract Superclass, Form Template Method</td><td>Kedua panel berbagi 11 middleware, widget, menu, dan plugin. Yang berbeda hanya identitas panel. Dengan kelas dasar abstrak dan satu hook <code>definePanel()</code>, perbedaan itu terlihat jelas dan perubahan middleware cukup dilakukan di satu tempat.</td></tr>
+<tr><td>S2</td><td>Extract Class, Decompose Conditional, Replace Magic Literal</td><td>Closure di dalam provider tidak bisa dites langsung. Kelas <code>SocialNetworkGate</code> yang <em>invokable</em> bisa dites tanpa lewat Gate, dan setiap cabang kondisi menjadi metode yang punya nama. Cek <code>method_exists</code> diganti <code>instanceof</code> kontrak.</td></tr>
+<tr><td>S3</td><td>Decompose Conditional, Extract Method, Rename</td><td>Kondisi pendaftaran dipindah ke <code>registrationIsOpenFor()</code> sehingga terbaca seperti aturan bisnis. Validasi dan penyimpanan menjadi metode terpisah.</td></tr>
+<tr><td>S4</td><td>Extract Class (<code>OAuthProviders</code>), Extract Method, Remove Dead Code</td><td>Logika status provider tidak bergantung pada Livewire, jadi layak jadi kelas sendiri yang bisa dites langsung. Properti dan metode yang tidak dipakai view dihapus.</td></tr>
+<tr><td>S5</td><td>Replace Closure with Invokable Controller</td><td>Mengikuti konvensi Laravel. Controller bisa diberi nama, didokumentasikan, dan dites per cabang.</td></tr>
+<tr><td>S6</td><td>Replace Magic Literal with Constant, Introduce Explaining Variable</td><td>Peta warna adalah data tetap, cocok jadi konstanta kelas. Fallback diberi nama sendiri.</td></tr>
+<tr><td>S7</td><td>Extract Method, Replace Magic Literal with Constant</td><td>Setiap langkah seeder jadi metode dengan nama yang menjelaskan tujuannya. Komentar lama berubah menjadi docblock metode.</td></tr>
+</table>
+
+<h2 class="page-break">3. Aktivitas Refactoring</h2>
+<p>Bagian ini menunjukkan inti perubahan tiap aktivitas. Potongan kode dipersingkat. Versi lengkap ada di diff repositori: 8 berkas diubah, 4 kelas baru, 4 berkas tes baru.</p>
+
+<h3>3.1 S1: Dua PanelProvider menjadi <code>HostPanelProvider</code> + dua subclass</h3>
+<div class="pair">
+<div><p class="lbl">Sebelum (dua kali, di Admin dan App)</p>
+<pre>public function panel(Panel $panel): Panel
+{
+    return $panel
+        ->id('admin')->path('admin')->login()
+        ->colors(app(ThemeColors::class)->forSite())
+        ->navigationGroups([...])
+        ->discoverResources(...)
+        ->pages([Dashboard::class])
+        ->userMenuItems(['api-tokens' => MenuItem::make()
+            ->label('API tokens')->icon('heroicon-o-key')
+            ->url(fn () => Route::has('api-tokens.index')
+                ? route('api-tokens.index')
+                : route('filament.admin.pages.dashboard'))
+            ->visible(fn () => Route::has('api-tokens.index'))])
+        ->bootUsing(fn (Panel $p) => app(PanelNavigation::class)->configure($p))
+        ->widgets([AccountWidget::class, FilamentInfoWidget::class])
+        ->tenant(Team::class, ownershipRelationship: 'team')
+        ->middleware([ /* 11 kelas, identik di kedua panel */ ])
+        ->plugins(app(ModulePlugins::class)->forPanel('admin'))
+        ->authMiddleware([Authenticate::class]);
+}</pre></div>
+<div><p class="lbl">Sesudah</p>
+<pre>abstract class HostPanelProvider extends PanelProvider
+{
+    private const array MIDDLEWARE = [ /* 11 kelas */ ];
+
+    public function panel(Panel $panel): Panel
+    {
+        $panel = $this->definePanel($panel);
+
+        return $panel
+            ->colors(app(ThemeColors::class)->forSite())
+            ->pages([Dashboard::class])
+            ->userMenuItems(['api-tokens' => $this->apiTokensMenuItem()])
+            ->bootUsing(fn (Panel $p) => app(PanelNavigation::class)->configure($p))
+            ->widgets([AccountWidget::class, FilamentInfoWidget::class])
+            ->middleware(self::MIDDLEWARE)
+            ->plugins(app(ModulePlugins::class)->forPanel($panel->getId()))
+            ->authMiddleware([Authenticate::class]);
+    }
+
+    abstract protected function definePanel(Panel $panel): Panel;
+    abstract protected function apiTokensFallbackRoute(): string;
+}
+
+class AdminPanelProvider extends HostPanelProvider
+{
+    protected function definePanel(Panel $panel): Panel
+    {
+        return $panel->default()->id('admin')->path('admin')->login()
+            ->navigationGroups([...])->discoverResources(...)
+            ->tenant(Team::class, ownershipRelationship: 'team')
+            ->tenantMiddleware([SyncShieldTenant::class], isPersistent: true);
+    }
+    protected function apiTokensFallbackRoute(): string
+    { return 'filament.admin.pages.dashboard'; }
+}</pre></div>
+</div>
+<p>Semua yang sama dipindah ke kelas dasar. Subclass hanya mengisi identitas panel lewat <code>definePanel()</code> dan nama rute cadangan untuk menu API tokens.</p>
+
+<h3>3.2 S2: Closure Gate menjadi kelas <code>SocialNetworkGate</code></h3>
+<div class="pair">
+<div><p class="lbl">Sebelum</p>
+<pre>Gate::before(function (?object $user, string $ability, array $arguments): ?bool {
+    if (! str_starts_with($ability, 'social-network.')) { return null; }
+    if ($user === null) { return false; }
+    if (method_exists($user, 'isAdmin') && $user->isAdmin()) { return true; }
+    $subject = $arguments[0] ?? null;
+    if ($subject instanceof Profile) {
+        if ($ability === 'social-network.profiles.view'
+            && $subject->getAttribute('visibility') === 'public') { return true; }
+        return (string) $subject->getAttribute('user_id')
+            === (string) $user->getAuthIdentifier();
+    }
+    if (is_int($subject) || is_string($subject)) {
+        $team = Team::query()->find($subject);
+        return $team !== null && $user->belongsToTeam($team);
+    }
+    return false;
+});</pre></div>
+<div><p class="lbl">Sesudah</p>
+<pre>final class SocialNetworkGate
+{
+    public const string ABILITY_PREFIX = 'social-network.';
+    private const string VIEW_PROFILE_ABILITY = 'social-network.profiles.view';
+    private const string PUBLIC_VISIBILITY = 'public';
+
+    public function __invoke(?object $user, string $ability, array $arguments): ?bool
+    {
+        if (! str_starts_with($ability, self::ABILITY_PREFIX)) { return null; }
+        if ($user === null) { return false; }
+        if ($this->isAdministrator($user)) { return true; }
+        $subject = $arguments[0] ?? null;
+
+        return match (true) {
+            $subject instanceof Profile => $this->allowsProfile($user, $ability, $subject),
+            is_int($subject) || is_string($subject) => $this->allowsTeam($user, $subject),
+            default => false,
+        };
+    }
+
+    private function isAdministrator(object $user): bool
+    { return $user instanceof ObservabilityActor && $user->isAdmin(); }
+    private function allowsProfile(object $user, string $ability, Profile $profile): bool { ... }
+    private function allowsTeam(object $user, int|string $teamId): bool { ... }
+}
+
+// provider
+$gate = new SocialNetworkGate();
+Gate::before($gate(...));</pre></div>
+</div>
+<p>Catatan: <code>Gate::before</code> membaca parameter pertama callback dengan <code>ReflectionFunction</code> untuk menentukan apakah tamu boleh masuk. Ini hanya bekerja pada Closure, jadi objek invokable dibungkus dengan sintaks <code>$gate(...)</code>. Masalah ini ketahuan dari tes yang gagal pada percobaan pertama, lalu diperbaiki.</p>
+
+<h3>3.3 S3: <code>CreateNewUser::create()</code></h3>
+<div class="pair">
+<div><p class="lbl">Sebelum</p>
+<pre>if (! $this->registration->permitsSelfRegistration()
+    || ($this->registration->requiresInvitation()
+        && ! $this->invitations->valid($input['email'],
+            $input['invitation_token'] ?? null))) {
+    throw ValidationException::withMessages([...]);
+}
+$userModel = config('auth.providers.users.model');
+Validator::make($input, [...])->validate();
+$user = DB::transaction(function () use ($userModel, $input) {
+    $user = $userModel::create([...]);
+    $team = $user->ownedTeams()->create([...]);
+    $user->forceFill(['current_team_id' => $team->getKey()])->save();
+    return $user;
+});
+event(new IdentityEvent('identity.registered', ...));
+return $user;</pre></div>
+<div><p class="lbl">Sesudah</p>
+<pre>public function create(array $input): User
+{
+    $input['email'] = $this->normalizer->email($input['email'] ?? '');
+    if (! $this->registrationIsOpenFor($input)) {
+        throw ValidationException::withMessages([...]);
+    }
+    $this->validate($input);
+    $user = DB::transaction(fn (): User => $this->createUserWithPersonalTeam($input));
+    event(new IdentityEvent('identity.registered', $user->getAuthIdentifier()));
+    return $user;
+}
+
+private function registrationIsOpenFor(array $input): bool
+{
+    if (! $this->registration->permitsSelfRegistration()) { return false; }
+    if (! $this->registration->requiresInvitation()) { return true; }
+    return $this->invitations->valid($input['email'], $input['invitation_token'] ?? null);
+}</pre></div>
+</div>
+<p>Metode <code>create()</code> sekarang terbaca sebagai lima langkah: normalisasi email, cek kebijakan, validasi, simpan, kirim event. Alias <code>ApplicationUser</code> dihapus karena tipe kembalian <code>App\Models\User</code> sudah kompatibel dengan kontrak Fortify.</p>
+
+<h3>3.4 S4: <code>SetupAccount::mount()</code> dan kelas <code>OAuthProviders</code></h3>
+<div class="pair">
+<div><p class="lbl">Sebelum</p>
+<pre>public function mount(): void
+{
+    $user = auth()->user();
+    if ($user->current_team_id === null) {
+        $user->forceFill(['current_team_id' => $user->ownedTeams()
+            ->latest('teams.id')->value('teams.id')])->save();
+    }
+    $team = Team::query()->findOrFail($user->current_team_id);
+    $this->data = [...];
+    $this->providers = array_values(array_map(
+        static fn (mixed $p): string => is_array($p) ? (string) ($p['id'] ?? '') : (string) $p,
+        (array) config('socialstream.providers', [])));
+    $this->providers = array_values(array_filter($this->providers));
+    $this->connectedProviders = $user->connectedAccounts()->pluck('provider')
+        ->map(fn ($p): string => (string) $p)->all();
+    $this->providerStatus = array_map(fn (string $provider): array => [
+        'id' => $provider,
+        'label' => Providers::name($provider),
+        'configured' => filled(config("services.{$provider}.client_id"))
+            && filled(config("services.{$provider}.client_secret")),
+        'connected' => in_array($provider, $this->connectedProviders, true),
+    ], $this->providers);
+}</pre></div>
+<div><p class="lbl">Sesudah</p>
+<pre>public function mount(OAuthProviders $providers): void
+{
+    $user = self::currentUser() ?? abort(403);
+    $team = $this->ensureCurrentTeam($user);
+
+    $this->data = [...];
+    $this->providerStatus = $providers->statusFor($user);
+}
+
+private function ensureCurrentTeam(User $user): Team { ... }
+
+// app/Support/OAuthProviders.php
+final class OAuthProviders
+{
+    public function statusFor(User $user): array
+    {
+        $connected = $user->connectedAccounts()->pluck('provider')
+            ->map(fn (mixed $p): string => (string) $p)->all();
+
+        return array_map(fn (string $provider): array => [
+            'id' => $provider,
+            'label' => Providers::name($provider),
+            'configured' => $this->isConfigured($provider),
+            'connected' => in_array($provider, $connected, true),
+        ], $this->ids());
+    }
+    public function ids(): array { ... }
+    private function isConfigured(string $provider): bool { ... }
+}</pre></div>
+</div>
+<p>Properti <code>$providers</code>, <code>$connectedProviders</code>, dan metode <code>providerLabel()</code> dihapus karena tidak dipakai oleh view maupun tes. Tiga langkah wizard di <code>form()</code> juga dipecah menjadi <code>detailsStep()</code>, <code>teamStep()</code>, dan <code>connectionsStep()</code>.</p>
+
+<h3>3.5 S5: Closure rute menjadi <code>DashboardRedirectController</code></h3>
+<div class="pair">
+<div><p class="lbl">Sebelum (routes/web.php)</p>
+<pre>Route::get('/dashboard', function () {
+    $user = auth()->user();
+    if ($user instanceof User && $user->isSuperAdmin()) {
+        $panel = Filament::getPanel('admin');
+        $tenant = $user->getDefaultTenant($panel);
+        return redirect($tenant !== null
+            ? $panel->getUrl($tenant) : '/'.$panel->getPath());
+    }
+    if ($user instanceof User && $user->onboarding_completed_at === null) {
+        return redirect()->route('filament.app.pages.setup-account');
+    }
+    return redirect()->route('filament.app.pages.dashboard');
+})->middleware([...])->name('dashboard');</pre></div>
+<div><p class="lbl">Sesudah</p>
+<pre>// routes/web.php
+Route::get('/dashboard', DashboardRedirectController::class)
+    ->middleware(['auth:sanctum', config('jetstream.auth_session')])
+    ->name('dashboard');
+
+// app/Http/Controllers/DashboardRedirectController.php
+final class DashboardRedirectController
+{
+    public function __invoke(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        if (! $user instanceof User) {
+            return redirect()->route('filament.app.pages.dashboard');
+        }
+        if ($user->isSuperAdmin()) {
+            return redirect($this->adminPanelUrl($user));
+        }
+        if ($user->onboarding_completed_at === null) {
+            return redirect()->route('filament.app.pages.setup-account');
+        }
+        return redirect()->route('filament.app.pages.dashboard');
+    }
+
+    private function adminPanelUrl(User $user): string { ... }
+}</pre></div>
+</div>
+<p>Berkas rute kembali hanya berisi daftar rute. Logika pengalihan punya kelas sendiri dan tiap cabangnya punya tes.</p>
+
+<h3>3.6 S6: <code>ThemeColors</code></h3>
+<div class="pair">
+<div><p class="lbl">Sebelum</p>
+<pre>public function forSite(): array
+{
+    $colors = [
+        'slate' => Color::Slate, 'gray' => Color::Gray, /* ... 22 entri */
+    ];
+
+    return ['primary' => $colors[$this->themes->primaryColor(
+        $this->themes->getSiteTheme())] ?? Color::Amber];
+}</pre></div>
+<div><p class="lbl">Sesudah</p>
+<pre>/** @var array&lt;string, array&lt;int|string, string&gt;&gt; */
+private const array PALETTES = [ 'slate' => Color::Slate, /* ... */ ];
+
+/** Used when a theme names a colour Filament does not ship. */
+private const array FALLBACK_PALETTE = Color::Amber;
+
+/** @return array{primary: array&lt;int|string, string&gt;} */
+public function forSite(): array
+{
+    $colorName = $this->themes->primaryColor($this->themes->getSiteTheme());
+
+    return ['primary' => self::PALETTES[$colorName] ?? self::FALLBACK_PALETTE];
+}</pre></div>
+</div>
+<p>Peta warna menjadi konstanta kelas, jadi tidak dibuat ulang setiap pemanggilan. Nilai fallback punya nama, dan tipe kembalian dinyatakan dalam docblock.</p>
+
+<h3>3.7 S7: <code>UserSeeder::run()</code></h3>
+<div class="pair">
+<div><p class="lbl">Sebelum (41 baris dalam satu metode)</p>
+<pre>public function run(): void
+{
+    $adminPassword = (string) (config('app.seed_admin_password') ?: Str::random(64));
+    $adminUser = User::firstOrCreate(['email' => 'admin@example.com'], [...]);
+    $team = Team::firstOrFail();
+    $placeholderOwnerId = $team->user_id;
+    $team->forceFill(['user_id' => $adminUser->id])->save();
+    $adminUser->teams()->syncWithoutDetaching([$team->id]);
+    $adminUser->forceFill(['current_team_id' => $team->id])->save();
+    if ($placeholderOwnerId !== null && $placeholderOwnerId !== $adminUser->id) {
+        User::where('id', $placeholderOwnerId)->where('email', 'owner@example.com')
+            ->whereDoesntHave('ownedTeams')->delete();
+    }
+    if (Utils::isTenancyEnabled()) { setPermissionsTeamId($team->id); }
+    $role = Role::where('name', 'super_admin')->firstOrFail();
+    $adminUser->assignRole($role);
+    if (app()->environment('local') && $adminUser->wasRecentlyCreated
+        && blank(config('app.seed_admin_password'))) {
+        $this->command?->info("Admin password: {$adminPassword}");
+    }
+}</pre></div>
+<div><p class="lbl">Sesudah</p>
+<pre>private const string ADMIN_EMAIL = 'admin@example.com';
+private const string PLACEHOLDER_OWNER_EMAIL = 'owner@example.com';
+
+public function run(): void
+{
+    $adminPassword = (string) (config('app.seed_admin_password') ?: Str::random(64));
+
+    $admin = $this->adminUser($adminPassword);
+    $team = Team::firstOrFail();
+
+    $this->transferTeamOwnership($team, $admin);
+    $this->assignSuperAdminRole($admin, $team);
+    $this->reportGeneratedPassword($admin, $adminPassword);
+}
+
+private function adminUser(string $password): User { ... }
+private function transferTeamOwnership(Team $team, User $admin): void { ... }
+private function assignSuperAdminRole(User $admin, Team $team): void { ... }
+private function reportGeneratedPassword(User $admin, string $password): void { ... }</pre></div>
+</div>
+<p>Metode <code>run()</code> sekarang hanya menyebut urutan langkahnya. Detail tiap langkah ada di metode kecil dengan nama yang jelas.</p>
+
+<h2 class="page-break">4. Testing dan Validasi</h2>
+
+<h3>4.1 Jaring pengaman sebelum mengubah kode</h3>
+<p>Test suite yang sudah ada dijalankan lengkap di dalam container sebelum kode disentuh. Hasilnya: 263 lulus, 12 dilewati, 0 gagal. Hasil ini menjadi baseline.</p>
+<p>Ada perilaku yang belum dipastikan oleh tes lama, yaitu bagian mana saja yang harus sama di kedua panel. Untuk itu kami menulis <em>characterization test</em> baru, <code>PanelCompositionTest</code> (5 tes, 22 asersi). Tes ini memastikan: kedua panel memakai tumpukan middleware yang sama dan diakhiri <code>SetLocale</code> lalu <code>SecurityHeaders</code>; keduanya mendaftarkan Dashboard, dua widget bawaan, dan menu <code>api-tokens</code>; path, tenancy, urutan grup navigasi, dan plugin tiap panel tidak berubah. Tes ini dijalankan dan lulus pada kode asli dulu, baru refactoring dimulai.</p>
+
+<h3>4.2 Tes yang mengawal tiap aktivitas</h3>
+<table>
+<tr><th>Aktivitas</th><th>Tes lama yang dipakai</th><th>Tes baru</th></tr>
+<tr><td>S1 Panel</td><td>PanelThemeColorsTest, AdminPanelRendersTest, AdminPanelAccessTest, ModuleFilamentPluginsTest</td><td>PanelCompositionTest (5)</td></tr>
+<tr><td>S2 Gate</td><td>SocialNetworkAuthorizationTest (5), AdminAccessTest</td><td>SocialNetworkGateTest (6): memanggil kelas langsung tanpa Gate</td></tr>
+<tr><td>S3 Registrasi</td><td>HostCompositionTest (2), SocialstreamRegistrationTest, PasswordPolicyTest</td><td>-</td></tr>
+<tr><td>S4 Setup</td><td>SetupAccountTest (3)</td><td>OAuthProvidersTest (3): id dari string dan array, status configured/connected, daftar kosong</td></tr>
+<tr><td>S5 Rute</td><td>LoginLandingRedirectTest (2), SetupAccountTest</td><td>DashboardLandingTest (2): onboarding selesai menuju dashboard, tamu menuju login</td></tr>
+<tr><td>S6 Warna</td><td>ThemeManagerFilamentColorsTest (3), PanelThemeColorsTest (3)</td><td>-</td></tr>
+<tr><td>S7 Seeder</td><td>DatabaseSeederTest, SeederAdminOwnershipTest (2), SeederSecurityTest</td><td>-</td></tr>
+</table>
+
+<h3>4.3 Hasil akhir</h3>
+<table>
+<tr><th>Pemeriksaan</th><th>Sebelum</th><th>Sesudah</th></tr>
+<tr><td>Suite Pest penuh</td><td>263 lulus, 12 dilewati, 0 gagal</td><td>279 lulus (263 lama + 16 baru), 12 dilewati, 0 gagal, 989 asersi</td></tr>
+<tr><td>Laravel Pint (gaya kode)</td><td>lulus</td><td>lulus, 27 berkas</td></tr>
+<tr><td>PHPStan (app/)</td><td>tanpa error</td><td>tanpa error</td></tr>
+<tr><td>Duplikasi phpcpd</td><td>25 baris (2,61%)</td><td>0 klon</td></tr>
+<tr><td>Pelanggaran PHPMD</td><td>24</td><td>10 (sisanya: pemanggilan statis model Eloquent di seeder, parameter kontrak Filament yang tidak dipakai, kelas User 156 baris)</td></tr>
+<tr><td>Panjang metode maksimum</td><td>12 LLOC</td><td>7 LLOC</td></tr>
+<tr><td>CC rata-rata per metode / maksimum</td><td>2,17 / 8</td><td>1,93 / 7</td></tr>
+<tr><td>Kelas / metode</td><td>14 / 33</td><td>18 / 60</td></tr>
+<tr><td>LOC</td><td>937</td><td>1158 (bertambah karena kelas baru, docblock, dan metode kecil)</td></tr>
+</table>
+
+<h3>4.4 Validasi perilaku melalui UI</h3>
+<p>Aplikasi dijalankan di Docker sebelum dan sesudah refactoring, dengan basis data dan akun yang sama (admin hasil seeder). Yang dibandingkan: halaman depan, login admin, pengalihan <code>/dashboard</code>, struktur navigasi panel admin dan panel app (dibaca langsung dari DOM), dan halaman Setup Account. Semuanya identik.</p>
+<table>
+<tr><th>Halaman</th><th>Sebelum dan sesudah</th></tr>
+<tr><td>/dashboard (admin)</td><td>dialihkan ke /admin/1 (tim Default)</td></tr>
+<tr><td>Navigasi /admin</td><td>Dashboard | People &amp; Access: Users, Teams | Settings: Modules, Site Settings | Filament Shield: Roles</td></tr>
+<tr><td>Navigasi /app</td><td>Workspace: Dashboard | Discover: Communities, Search, Entries, Relationships, Blocks, Lists, Suggestions | Create: Assets, Publications | Communicate: Engagements, Events, Conversations, Notifications | Moderation: Reports | Settings: Social Core | Account &amp; Team: Security &amp; Preferences, Profile, Get started</td></tr>
+<tr><td>/app/setup-account</td><td>Wizard 3 langkah, checklist 4 provider ("0/4 connected", "Admin setup needed"), tautan API tokens, tombol Finish setup</td></tr>
+</table>
+
+<h2>5. Kesimpulan dan Rekomendasi</h2>
+<p>Tujuh code smell pada kode host berhasil dihilangkan tanpa mengubah perilaku sistem. Buktinya: suite penuh tetap hijau, tes karakterisasi yang ditulis sebelum perubahan tetap lulus, dan UI kedua panel identik. Duplikasi turun ke nol, metode terpanjang menyusut dari 12 menjadi 7 LLOC, dan kompleksitas rata-rata turun. Empat bagian yang sebelumnya hanya bisa dites lewat HTTP atau Gate kini punya kelas sendiri yang bisa dites langsung. Harganya adalah jumlah baris bertambah sekitar 24 persen karena ada kelas dan docblock baru.</p>
+<p>Rekomendasi untuk pengembangan berikutnya:</p>
+<ol>
+<li><strong>Samakan <code>composer.lock</code> dengan isi <code>modules/</code>.</strong> Beda versi (1.4.1 di Git, 1.10.1 di lock untuk <code>organizations-teams</code>) membuat instalasi bersih gagal migrasi. Jalankan satu kali <code>composer update</code>, lalu commit <code>modules/</code> dan lock bersama, seperti yang dijelaskan di <code>CLAUDE.md</code>.</li>
+<li><strong>Ganti Reflection di <code>PanelNavigation</code></strong> dengan API resmi Filament (<code>navigationGroup()</code> di resource, atau konfigurasi Shield untuk <code>RoleResource</code>). Pakai <code>Kelas::class</code>, bukan string, supaya salah ketik terdeteksi alat statis.</li>
+<li><strong>Satukan tiga cek admin di <code>User</code></strong> menjadi satu objek kebijakan dengan nama yang jelas, misalnya <code>canAccessAdminPanel</code>, <code>canViewObservability</code>, dan <code>isSuperAdmin</code>.</li>
+<li><strong>Hapus duplikasi dokumentasi dan infrastruktur.</strong> Satu sumber untuk CLAUDE/AGENTS/GEMINI, buang <code>.docker/config/config</code> dan <code>supervisord.reverb.conf.1</code>, perbaiki klaim "lima berkas di app/".</li>
+<li><strong>Pasang alat ukur ke CI</strong> (phpcpd dan PHPMD dengan ambang yang dipakai di laporan ini) supaya duplikasi dan metode panjang tertangkap saat PR, bukan saat audit.</li>
+</ol>
+
+<h3>Lampiran: menjalankan sistem</h3>
+<pre>docker compose -f docker-compose.dev.yml up --build        # aplikasi di http://127.0.0.1:8088
+docker compose -f docker-compose.dev.yml run --rm --no-deps --entrypoint sh app -c docker/dev/test.sh
+# akun demo: admin@example.com, kata sandi dari SEED_ADMIN_PASSWORD di docker-compose.dev.yml
+# kode sebelum refactoring: git checkout b8149cb2 -- app routes database</pre>
+
+</body>
+</html>

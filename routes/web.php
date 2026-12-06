@@ -1,28 +1,12 @@
 <?php
 
-use App\Models\User;
-use Filament\Facades\Filament;
+use App\Http\Controllers\DashboardRedirectController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-// Authenticated home — super admins land in the "admin" panel, everyone else in
-// the user-facing "app" panel.
-Route::get('/dashboard', function () {
-    $user = auth()->user();
-
-    if ($user instanceof User && $user->isSuperAdmin()) {
-        $panel = Filament::getPanel('admin');
-        $tenant = $user->getDefaultTenant($panel);
-
-        return redirect($tenant !== null ? $panel->getUrl($tenant) : '/'.$panel->getPath());
-    }
-
-    if ($user instanceof User && $user->onboarding_completed_at === null) {
-        return redirect()->route('filament.app.pages.setup-account');
-    }
-
-    return redirect()->route('filament.app.pages.dashboard');
-})->middleware(['auth:sanctum', config('jetstream.auth_session')])->name('dashboard');
+Route::get('/dashboard', DashboardRedirectController::class)
+    ->middleware(['auth:sanctum', config('jetstream.auth_session')])
+    ->name('dashboard');

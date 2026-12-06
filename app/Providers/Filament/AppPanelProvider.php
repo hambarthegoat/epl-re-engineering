@@ -2,37 +2,15 @@
 
 namespace App\Providers\Filament;
 
-use App\Filament\ModulePlugins;
-use App\Support\PanelNavigation;
-use App\Support\ThemeColors;
-use Filament\Http\Middleware\Authenticate;
-use Filament\Http\Middleware\AuthenticateSession;
-use Filament\Http\Middleware\DisableBladeIconComponents;
-use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\MenuItem;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
-use Filament\PanelProvider;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
-use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
-use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
-use Illuminate\Routing\Middleware\SubstituteBindings;
-use Illuminate\Session\Middleware\StartSession;
-use Illuminate\Support\Facades\Route;
-use Illuminate\View\Middleware\ShareErrorsFromSession;
-use Liberu\Foundation\ApplicationCore\Http\Middleware\SecurityHeaders;
-use Liberu\Foundation\Localization\Http\Middleware\SetLocale;
 
-class AppPanelProvider extends PanelProvider
+class AppPanelProvider extends HostPanelProvider
 {
-    public function panel(Panel $panel): Panel
+    protected function definePanel(Panel $panel): Panel
     {
         return $panel
             ->id('app')
             ->path('app')
-            ->colors(app(ThemeColors::class)->forSite())
             ->navigationGroups([
                 'Workspace',
                 'Discover',
@@ -44,38 +22,11 @@ class AppPanelProvider extends PanelProvider
             ])
             ->discoverResources(in: app_path('Filament/App/Resources'), for: 'App\Filament\App\Resources')
             ->discoverPages(in: app_path('Filament/App/Pages'), for: 'App\Filament\App\Pages')
-            ->pages([
-                Dashboard::class,
-            ])
-            ->userMenuItems([
-                'api-tokens' => MenuItem::make()
-                    ->label('API tokens')
-                    ->icon('heroicon-o-key')
-                    ->url(fn (): string => Route::has('api-tokens.index') ? route('api-tokens.index') : route('filament.app.pages.setup-account'))
-                    ->visible(fn (): bool => Route::has('api-tokens.index')),
-            ])
-            ->bootUsing(fn (Panel $panel) => app(PanelNavigation::class)->configure($panel))
-            ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets')
-            ->widgets([
-                AccountWidget::class,
-                FilamentInfoWidget::class,
-            ])
-            ->middleware([
-                EncryptCookies::class,
-                AddQueuedCookiesToResponse::class,
-                StartSession::class,
-                AuthenticateSession::class,
-                ShareErrorsFromSession::class,
-                PreventRequestForgery::class,
-                SubstituteBindings::class,
-                DisableBladeIconComponents::class,
-                DispatchServingFilamentEvent::class,
-                SetLocale::class,
-                SecurityHeaders::class,
-            ])
-            ->plugins(app(ModulePlugins::class)->forPanel('app'))
-            ->authMiddleware([
-                Authenticate::class,
-            ]);
+            ->discoverWidgets(in: app_path('Filament/App/Widgets'), for: 'App\Filament\App\Widgets');
+    }
+
+    protected function apiTokensFallbackRoute(): string
+    {
+        return 'filament.app.pages.setup-account';
     }
 }

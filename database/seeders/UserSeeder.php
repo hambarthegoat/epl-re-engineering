@@ -12,6 +12,10 @@ use Liberu\Foundation\RolesPermissions\Models\Role;
 
 class UserSeeder extends Seeder
 {
+    private const string ADMIN_EMAIL = 'admin@example.com';
+
+    private const string PLACEHOLDER_OWNER_EMAIL = 'owner@example.com';
+
     /**
      * Run the database seeds.
      */
@@ -19,41 +23,65 @@ class UserSeeder extends Seeder
     {
         $adminPassword = (string) (config('app.seed_admin_password') ?: Str::random(64));
 
-        $adminUser = User::firstOrCreate(
-            ['email' => 'admin@example.com'],
+        $admin = $this->adminUser($adminPassword);
+        $team = Team::firstOrFail();
+
+        $this->transferTeamOwnership($team, $admin);
+        $this->assignSuperAdminRole($admin, $team);
+        $this->reportGeneratedPassword($admin, $adminPassword);
+    }
+
+    private function adminUser(string $password): User
+    {
+        return User::firstOrCreate(
+            ['email' => self::ADMIN_EMAIL],
             [
                 'name' => 'Admin User',
-                'password' => Hash::make($adminPassword),
+                'password' => Hash::make($password),
                 'email_verified_at' => now(),
             ],
         );
+    }
 
-        $team = Team::firstOrFail();
-
-        // TeamSeeder runs first and may have created a throwaway owner to satisfy
-        // the team's user_id. Hand ownership to the admin and drop that placeholder.
+    /**
+     * TeamSeeder runs first and may have created a throwaway owner to satisfy
+     * the team's user_id. Hand ownership to the admin and drop that placeholder.
+     */
+    private function transferTeamOwnership(Team $team, User $admin): void
+    {
         $placeholderOwnerId = $team->user_id;
-        $team->forceFill(['user_id' => $adminUser->id])->save();
 
-        $adminUser->teams()->syncWithoutDetaching([$team->id]);
-        $adminUser->forceFill(['current_team_id' => $team->id])->save();
+        $team->forceFill(['user_id' => $admin->id])->save();
+        $admin->teams()->syncWithoutDetaching([$team->id]);
+        $admin->forceFill(['current_team_id' => $team->id])->save();
 
-        if ($placeholderOwnerId !== null && $placeholderOwnerId !== $adminUser->id) {
+        if ($placeholderOwnerId !== null && $placeholderOwnerId !== $admin->id) {
             User::where('id', $placeholderOwnerId)
-                ->where('email', 'owner@example.com')
+                ->where('email', self::PLACEHOLDER_OWNER_EMAIL)
                 ->whereDoesntHave('ownedTeams')
                 ->delete();
         }
+    }
 
-        // Assign the role in the team's permission context (team-scoped roles).
+    /**
+     * Roles are team-scoped, so the assignment runs in the team's permission context.
+     */
+    private function assignSuperAdminRole(User $admin, Team $team): void
+    {
         if (Utils::isTenancyEnabled()) {
             setPermissionsTeamId($team->id);
         }
-        $role = Role::where('name', 'super_admin')->firstOrFail();
-        $adminUser->assignRole($role);
 
-        if (app()->environment('local') && $adminUser->wasRecentlyCreated && blank(config('app.seed_admin_password'))) {
-            $this->command?->info("Admin password: {$adminPassword}");
+        $admin->assignRole(Role::where('name', 'super_admin')->firstOrFail());
+    }
+
+    /**
+     * A generated password is only ever shown once, locally, for a freshly created admin.
+     */
+    private function reportGeneratedPassword(User $admin, string $password): void
+    {
+        if (app()->environment('local') && $admin->wasRecentlyCreated && blank(config('app.seed_admin_password'))) {
+            $this->command?->info("Admin password: {$password}");
         }
     }
 }
