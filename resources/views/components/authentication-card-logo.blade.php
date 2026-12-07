@@ -1,6 +1,9 @@
 <a href="/" aria-label="{{ config('app.name', 'Boilerplate Laravel') }} home">
     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#0b6b74"/>
-        <path d="M6 20.5c2.2 0 2.2-9 4.4-9s2.2 9 4.4 9 2.2-13 4.4-13 2.2 13 4.4 13" stroke="#45b4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect width="32" height="32" rx="9" fill="#2563eb"/>
+        <path d="M10.5 12.5h11M10.5 12.5 16 21.5M21.5 12.5 16 21.5" stroke="#bfdbfe" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="10.5" cy="12.5" r="3" fill="#fff"/>
+        <circle cx="21.5" cy="12.5" r="3" fill="#fff"/>
+        <circle cx="16" cy="21.5" r="3" fill="#fff"/>
     </svg>
 </a>

@@ -9,7 +9,7 @@ This is a **composition host**, not an application. `app/` holds exactly five fi
 ```
 app/Models/User.php                            the one host model
 app/Filament/ModulePlugins.php                 composes panel plugins from enabled modules
-app/Support/ThemeColors.php                    maps the site theme to a Filament palette
+app/Support/ThemeColors.php                    maps a site theme to a Filament palette (no panel uses it now)
 app/Providers/Filament/AdminPanelProvider.php
 app/Providers/Filament/AppPanelProvider.php
 ```
@@ -193,14 +193,23 @@ tests and stay in `tests/`.
 - **`AdminPanelProvider`** — `->default()`, path `/admin`, tenant-scoped to
   `Liberu\Foundation\Organizations\Models\Team` (`ownershipRelationship: 'team'`), with Shield's
   `SyncShieldTenant` as persistent tenant middleware.
-- **`AppPanelProvider`** — path `/app`, deliberately **not** tenant-scoped.
+- **`AppPanelProvider`** — path `/app`, deliberately **not** tenant-scoped. Navigation runs across
+  the top (`->topNavigation()`, groups in `AppPanelProvider::NAVIGATION_GROUPS`, pages filed into
+  them by `App\Support\PanelNavigation`), and `Home` serves the root path. The panel registers no
+  Filament `Dashboard` (`defaultPages()` returns `[]`), so the analytics module's `Dashboard` owns
+  `filament.app.pages.dashboard` at `/app/dashboard` instead of colliding with it. Suggested
+  profiles, beside the timeline and on the Suggestions page, carry `App\Livewire\FollowButton`,
+  which follows through `App\Actions\Social\FollowProfile` — only active, public, unblocked
+  profiles, because the social graph's own follow rule checks the follower alone.
 
-Both resolve colours through `app(ThemeColors::class)->forSite()` and append `SetLocale` +
+Both panels take one identity from `HostPanelProvider` — palette, mark, typeface, avatars (see
+Themes) — and differ in navigation: a sidebar on `/admin`, a top bar on `/app`. Both append `SetLocale` +
 `SecurityHeaders` to `->middleware([])`, because Filament panels don't run the `web` group.
 Both take `->plugins(app(ModulePlugins::class)->forPanel(...))`.
 
 `routes/web.php` is two routes: `/` renders `welcome`, and `/dashboard` redirects a super admin
-into the admin panel at their default tenant, and everyone else to `filament.app.pages.dashboard`.
+into the admin panel at their default tenant, a user still onboarding to the setup wizard, and
+everyone else to `Home` (`filament.app.pages.home`, which is `/app` itself).
 
 ### Authentication and permissions
 
@@ -253,9 +262,17 @@ optional caching and asset budgets. Site-wide selection lives in
 `Liberu\Foundation\Settings\Settings\SiteSettings::$active_theme`, edited from
 `Liberu\Foundation\SettingsFilament\Pages\ManageSiteSettings`.
 
-Filament panels follow the **site-wide** theme only, via `ThemeColors::forSite()` mapping a
-theme's `colors.primary` to a Filament palette (unknown → Amber). Panels evaluate `->colors()`
-once at worker boot, so under Octane a colour change needs a worker restart.
+**Neither panel follows a site theme.** `HostPanelProvider::colors()` is Blue over Slate whatever
+`active_theme` says, with the network mark (`resources/views/filament/brand.blade.php`, captioned
+"Admin" on `/admin` through `brandCaption()`), the Plus Jakarta Sans typeface, and avatars from
+`App\Filament\InitialsAvatar` — an inline SVG of blue initials, so no member name goes to
+ui-avatars.com. Shell styles live in `resources/css/filament/app/theme.css`;
+`resources/css/filament/admin/theme.css` imports it and adds the sidebar rail plus a scan of the
+modules' views, since every `/admin` page comes from a module. `ThemeColors::forSite()` still maps a
+theme's `colors.primary` to a palette (unknown → Amber), but no panel calls it any more. The welcome and auth pages
+share that blue through the `--brand-*` custom properties in `welcome.blade.php` and
+`components/guest-layout.blade.php`. Panels evaluate `->colors()` once at worker boot, so under
+Octane a colour change needs a worker restart.
 
 **Vite inputs are derived, not listed.** `vite.config.js` reads every `themes/*/theme.json` and
 flattens `assets.css` + `assets.js`. Installing a theme package is enough to get it built; a

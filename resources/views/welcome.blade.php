@@ -10,16 +10,16 @@
 
     <style>
         :root {
-            --teal-primary: #1597a3;
-            --teal-deep: #0e7f8a;
-            --teal-emphasis: #0b6b74;
-            --teal-on-dark: #45b4bf;
-            --canvas: #fafcfc;
+            --brand-primary: #3b82f6;
+            --brand-deep: #1d4ed8;
+            --brand-emphasis: #2563eb;
+            --brand-on-dark: #93c5fd;
+            --canvas: #f8fbff;
             --surface: #ffffff;
-            --surface-sunken: #f1f5f5;
-            --border: #dce4e4;
-            --ink: #2a3338;
-            --ink-muted: #626e74;
+            --surface-sunken: #f1f5f9;
+            --border: #e2e8f0;
+            --ink: #0f172a;
+            --ink-muted: #64748b;
             --success: #1f9d57;
 
             --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -31,9 +31,9 @@
             --r-xl: 22px;
             --r-full: 999px;
 
-            --shadow-sm: 0 1px 2px rgba(19, 42, 46, .06), 0 1px 1px rgba(19, 42, 46, .04);
-            --shadow-md: 0 10px 30px -12px rgba(11, 55, 60, .22);
-            --shadow-lg: 0 40px 80px -32px rgba(11, 55, 60, .30);
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, .06), 0 1px 1px rgba(15, 23, 42, .04);
+            --shadow-md: 0 10px 30px -12px rgba(30, 64, 175, .22);
+            --shadow-lg: 0 40px 80px -32px rgba(30, 64, 175, .30);
 
             --z-nav: 100;
             --maxw: 1120px;
@@ -41,14 +41,14 @@
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --canvas: #171c1f;
-                --surface: #1f262a;
-                --surface-sunken: #232c30;
-                --border: #2d353a;
-                --ink: #ecf0f0;
-                --ink-muted: #a5afb3;
-                --teal-emphasis: #45b4bf;
-                --teal-deep: #45b4bf;
+                --canvas: #0b1220;
+                --surface: #111a2e;
+                --surface-sunken: #16213a;
+                --border: #24324d;
+                --ink: #e2e8f0;
+                --ink-muted: #94a3b8;
+                --brand-emphasis: #60a5fa;
+                --brand-deep: #93c5fd;
                 --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, .5);
                 --shadow-lg: 0 40px 80px -30px rgba(0, 0, 0, .6);
                 --shadow-sm: 0 1px 2px rgba(0, 0, 0, .4);
@@ -71,11 +71,11 @@
             text-rendering: optimizeLegibility;
         }
 
-        a { color: var(--teal-emphasis); text-decoration: none; }
-        a:hover { color: var(--teal-deep); }
+        a { color: var(--brand-emphasis); text-decoration: none; }
+        a:hover { color: var(--brand-deep); }
 
         :focus-visible {
-            outline: 2px solid var(--teal-primary);
+            outline: 2px solid var(--brand-primary);
             outline-offset: 2px;
             border-radius: var(--r-sm);
         }
@@ -112,9 +112,9 @@
             border: 1px solid transparent; cursor: pointer; white-space: nowrap;
             transition: background-color .18s ease, border-color .18s ease, transform .18s cubic-bezier(.2,.7,.2,1), box-shadow .18s ease;
         }
-        .btn--primary { background: var(--teal-emphasis); color: #fff; box-shadow: var(--shadow-sm); }
-        .btn--primary:hover { background: var(--teal-deep); color: #fff; transform: translateY(-1px); box-shadow: var(--shadow-md); }
-        @media (prefers-color-scheme: dark) { .btn--primary { color: #06232a; } .btn--primary:hover { color: #06232a; } }
+        .btn--primary { background: var(--brand-emphasis); color: #fff; box-shadow: var(--shadow-sm); }
+        .btn--primary:hover { background: var(--brand-deep); color: #fff; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+        @media (prefers-color-scheme: dark) { .btn--primary { color: #0b1736; } .btn--primary:hover { color: #0b1736; } }
         .btn--ghost { background: var(--surface); color: var(--ink); border-color: var(--border); }
         .btn--ghost:hover { background: var(--surface-sunken); color: var(--ink); border-color: color-mix(in oklab, var(--border) 60%, var(--ink)); }
         .btn--sm { padding: .5rem .85rem; font-size: .875rem; }
@@ -126,13 +126,13 @@
 
         .pill {
             display: inline-flex; align-items: center; gap: .5rem;
-            font-size: .8125rem; font-weight: 500; color: var(--teal-emphasis);
-            background: color-mix(in oklab, var(--teal-primary) 12%, var(--surface));
-            border: 1px solid color-mix(in oklab, var(--teal-primary) 26%, transparent);
+            font-size: .8125rem; font-weight: 500; color: var(--brand-emphasis);
+            background: color-mix(in oklab, var(--brand-primary) 12%, var(--surface));
+            border: 1px solid color-mix(in oklab, var(--brand-primary) 26%, transparent);
             padding: .32rem .7rem; border-radius: var(--r-full);
         }
-        .pill__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal-primary); animation: pulse 2.4s ease-out infinite; }
-        @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--teal-primary) 55%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+        .pill__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand-primary); animation: pulse 2.4s ease-out infinite; }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--brand-primary) 55%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
         @media (prefers-reduced-motion: reduce) { .pill__dot { animation: none; } }
 
         .hero h1 {
@@ -141,16 +141,16 @@
             font-size: clamp(2.35rem, 5.4vw, 3.75rem);
             text-wrap: balance;
         }
-        .hero h1 .sig { color: var(--teal-emphasis); white-space: nowrap; }
+        .hero h1 .sig { color: var(--brand-emphasis); white-space: nowrap; }
         .hero__lede { margin: 1.15rem 0 0; max-width: 36ch; font-size: clamp(1.02rem, 1.4vw, 1.175rem); line-height: 1.55; color: var(--ink-muted); text-wrap: pretty; }
         .hero__cta { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.75rem; }
         .hero__meta { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 1.1rem; font-size: .8125rem; color: var(--ink-muted); }
         .hero__meta span { display: inline-flex; align-items: center; gap: .4rem; }
-        .hero__meta svg { color: var(--teal-emphasis); flex: none; }
+        .hero__meta svg { color: var(--brand-emphasis); flex: none; }
 
         /* signal line behind hero */
         .hero__signal { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-        .hero__signal svg { position: absolute; right: -8%; top: 8%; width: 62%; height: auto; opacity: .5; color: var(--teal-primary); }
+        .hero__signal svg { position: absolute; right: -8%; top: 8%; width: 62%; height: auto; opacity: .5; color: var(--brand-primary); }
         @media (max-width: 939px) { .hero__signal svg { top: auto; bottom: -6%; right: -20%; width: 90%; opacity: .26; } }
         .hero__signal path { stroke-dasharray: 1600; stroke-dashoffset: 1600; animation: draw 2.8s cubic-bezier(.16,1,.3,1) .2s forwards; }
         @media (prefers-reduced-motion: reduce) { .hero__signal path { animation: none; stroke-dashoffset: 0; } }
@@ -175,21 +175,21 @@
         @media (max-width: 480px) { .mock__body { grid-template-columns: 56px 1fr; } }
         .mock__side { border-right: 1px solid var(--border); padding: .85rem .7rem; background: var(--surface); display: flex; flex-direction: column; gap: .2rem; }
         .mock__side .team { display: flex; align-items: center; gap: .5rem; padding: .35rem .45rem .8rem; font-weight: 600; font-size: .8rem; color: var(--ink); }
-        .mock__side .team b { width: 22px; height: 22px; border-radius: 7px; background: var(--teal-emphasis); color: #fff; display: grid; place-items: center; font-size: .7rem; flex: none; }
+        .mock__side .team b { width: 22px; height: 22px; border-radius: 7px; background: var(--brand-emphasis); color: #fff; display: grid; place-items: center; font-size: .7rem; flex: none; }
         .navitem { display: flex; align-items: center; gap: .55rem; padding: .48rem .5rem; border-radius: var(--r-sm); font-size: .8rem; color: var(--ink-muted); }
         .navitem svg { flex: none; opacity: .85; }
-        .navitem.is-active { background: color-mix(in oklab, var(--teal-primary) 13%, var(--surface)); color: var(--teal-emphasis); font-weight: 600; }
-        .navitem .badge { margin-left: auto; font-size: .66rem; font-weight: 600; background: var(--teal-emphasis); color: #fff; border-radius: 999px; padding: .05rem .38rem; }
+        .navitem.is-active { background: color-mix(in oklab, var(--brand-primary) 13%, var(--surface)); color: var(--brand-emphasis); font-weight: 600; }
+        .navitem .badge { margin-left: auto; font-size: .66rem; font-weight: 600; background: var(--brand-emphasis); color: #fff; border-radius: 999px; padding: .05rem .38rem; }
         @media (max-width: 480px) { .navitem span, .mock__side .team span { display: none; } .navitem { justify-content: center; } .navitem .badge { display: none; } }
         .mock__main { padding: 1rem 1.05rem; background: var(--canvas); display: flex; flex-direction: column; gap: .7rem; }
         .mock__main h4 { margin: .1rem 0 .3rem; font-size: .92rem; }
         .msg { max-width: 82%; padding: .55rem .75rem; border-radius: 13px; font-size: .8rem; line-height: 1.45; box-shadow: var(--shadow-sm); }
         .msg--in { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-        .msg--out { align-self: flex-end; background: var(--teal-emphasis); color: #fff; border-bottom-right-radius: 4px; }
-        @media (prefers-color-scheme: dark) { .msg--out { color: #06232a; } }
+        .msg--out { align-self: flex-end; background: var(--brand-emphasis); color: #fff; border-bottom-right-radius: 4px; }
+        @media (prefers-color-scheme: dark) { .msg--out { color: #0b1736; } }
         .msg small { display: block; margin-top: .2rem; font-size: .64rem; opacity: .72; }
         .composer { margin-top: auto; display: flex; align-items: center; gap: .5rem; padding: .5rem .6rem; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--ink-muted); font-size: .78rem; }
-        .composer .send { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: var(--teal-emphasis); color: #fff; display: grid; place-items: center; flex: none; }
+        .composer .send { margin-left: auto; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-emphasis); color: #fff; display: grid; place-items: center; flex: none; }
 
         /* --- section scaffolding --- */
         section { padding-block: clamp(3.5rem, 8vw, 6rem); }
@@ -204,13 +204,13 @@
         .feature { background: var(--surface); padding: clamp(1.4rem, 2.4vw, 1.85rem); display: flex; flex-direction: column; gap: .5rem; }
         .feature--wide { grid-column: 1 / -1; }
         @media (min-width: 960px) { .feature--wide { grid-column: span 2; } }
-        .feature__ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in oklab, var(--teal-primary) 13%, var(--surface)); color: var(--teal-emphasis); }
+        .feature__ic { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; background: color-mix(in oklab, var(--brand-primary) 13%, var(--surface)); color: var(--brand-emphasis); }
         .feature h3 { margin: .35rem 0 0; font-size: 1.02rem; font-weight: 600; letter-spacing: -0.01em; }
         .feature p { margin: 0; color: var(--ink-muted); font-size: .9rem; line-height: 1.55; }
-        .feature code { font-family: var(--font-mono); font-size: .78rem; color: var(--teal-emphasis); background: color-mix(in oklab, var(--teal-primary) 10%, var(--surface)); padding: .05rem .35rem; border-radius: 5px; }
-        .feature--cta { background: color-mix(in oklab, var(--teal-primary) 8%, var(--surface)); justify-content: center; gap: .35rem; }
-        .feature--cta a { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .95rem; color: var(--teal-emphasis); }
-        .feature--cta a:hover { color: var(--teal-deep); }
+        .feature code { font-family: var(--font-mono); font-size: .78rem; color: var(--brand-emphasis); background: color-mix(in oklab, var(--brand-primary) 10%, var(--surface)); padding: .05rem .35rem; border-radius: 5px; }
+        .feature--cta { background: color-mix(in oklab, var(--brand-primary) 8%, var(--surface)); justify-content: center; gap: .35rem; }
+        .feature--cta a { display: inline-flex; align-items: center; gap: .45rem; font-weight: 600; font-size: .95rem; color: var(--brand-emphasis); }
+        .feature--cta a:hover { color: var(--brand-deep); }
         .feature--cta a svg { transition: transform .18s ease; }
         .feature--cta a:hover svg { transform: translateX(3px); }
         .feature--cta p { margin: 0; }
@@ -231,12 +231,12 @@
 
         /* CTA band */
         .cta-band { text-align: center; }
-        .cta-band .box { background: var(--teal-emphasis); border-radius: var(--r-xl); padding: clamp(2.5rem, 6vw, 4rem) clamp(1.5rem, 4vw, 3rem); color: #fff; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
+        .cta-band .box { background: var(--brand-emphasis); border-radius: var(--r-xl); padding: clamp(2.5rem, 6vw, 4rem) clamp(1.5rem, 4vw, 3rem); color: #fff; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
         .cta-band .box h2 { color: #fff; font-size: clamp(1.7rem, 3.4vw, 2.4rem); letter-spacing: -0.02em; margin: 0; text-wrap: balance; }
-        .cta-band .box p { color: color-mix(in oklab, #fff 84%, var(--teal-primary)); margin: .7rem auto 0; max-width: 46ch; }
-        .cta-band .btn--primary { background: #fff; color: var(--teal-emphasis); margin-top: 1.6rem; }
-        .cta-band .btn--primary:hover { background: var(--surface-sunken); color: var(--teal-deep); }
-        .cta-band .glow { position: absolute; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--teal-on-dark) 55%, transparent), transparent 70%); top: -40%; left: -8%; pointer-events: none; }
+        .cta-band .box p { color: color-mix(in oklab, #fff 84%, var(--brand-primary)); margin: .7rem auto 0; max-width: 46ch; }
+        .cta-band .btn--primary { background: #fff; color: var(--brand-emphasis); margin-top: 1.6rem; }
+        .cta-band .btn--primary:hover { background: var(--surface-sunken); color: var(--brand-deep); }
+        .cta-band .glow { position: absolute; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--brand-on-dark) 55%, transparent), transparent 70%); top: -40%; left: -8%; pointer-events: none; }
 
         /* footer */
         footer { border-top: 1px solid var(--border); padding-block: 2.5rem; color: var(--ink-muted); font-size: .85rem; }
@@ -268,8 +268,11 @@
     <div class="wrap nav__inner">
         <a href="/" class="brand" aria-label="{{ config('app.name', 'Boilerplate Laravel') }} home">
             <svg class="brand__mark" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#0b6b74"/>
-                <path d="M6 20.5c2.2 0 2.2-9 4.4-9s2.2 9 4.4 9 2.2-13 4.4-13 2.2 13 4.4 13" stroke="#45b4bf" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect width="32" height="32" rx="9" fill="#2563eb"/>
+                <path d="M10.5 12.5h11M10.5 12.5 16 21.5M21.5 12.5 16 21.5" stroke="#bfdbfe" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="10.5" cy="12.5" r="3" fill="#fff"/>
+                <circle cx="21.5" cy="12.5" r="3" fill="#fff"/>
+                <circle cx="16" cy="21.5" r="3" fill="#fff"/>
             </svg>
             <span>{{ config('app.name', 'Boilerplate Laravel') }}</span>
         </a>
@@ -316,7 +319,7 @@
             </div>
 
             <div class="reveal" data-d="4">
-                <div class="mock" role="img" aria-label="The social network's team messaging screen in the Clear Signal teal theme: a sidebar with Dashboard, Teams, Messages and Settings, beside a team conversation.">
+                <div class="mock" role="img" aria-label="The social network's team messaging screen in the white and blue theme: a sidebar with Dashboard, Teams, Messages and Settings, beside a team conversation.">
                     <div class="mock__bar">
                         <div class="mock__dots" aria-hidden="true"><i></i><i></i><i></i></div>
                         <div class="mock__addr">app · messages</div>
@@ -331,9 +334,9 @@
                         </aside>
                         <div class="mock__main" aria-hidden="true">
                             <h4>Design team</h4>
-                            <div class="msg msg--in">Pushed the theme picker to staging — panels pick up teal now. <small>Priya · 9:41</small></div>
+                            <div class="msg msg--in">Pushed the theme picker to staging — panels pick up blue now. <small>Priya · 9:41</small></div>
                             <div class="msg msg--out">Nice. Shipping Clear Signal as the default? <small>You · 9:42</small></div>
-                            <div class="msg msg--in">Keeping stock default; teal is opt-in per tenant. <small>Priya · 9:42</small></div>
+                            <div class="msg msg--in">Keeping stock default; Clear Signal stays opt-in per tenant. <small>Priya · 9:42</small></div>
                             <div class="composer"><span>Message the team…</span><span class="send"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></span></div>
                         </div>
                     </div>
@@ -395,21 +398,21 @@
             <div>
                 <div class="section-head">
                     <h2>Distinctly un-stock, by construction.</h2>
-                    <p>The social network ships its own design system — “Clear Signal”: a teal signal on a quiet neutral workbench. Switch it site-wide from the admin panel; the interface recedes so the task stays in focus.</p>
+                    <p>The social network ships its own design system — “Clear Signal”: one accent colour on a quiet neutral workbench. Switch it site-wide from the admin panel; the interface recedes so the task stays in focus.</p>
                 </div>
                 <div class="swatches" aria-hidden="true">
-                    <div class="swatch"><div class="chip" style="background:#0b6b74"></div><div class="lab">teal / ink</div></div>
-                    <div class="swatch"><div class="chip" style="background:#1597a3"></div><div class="lab">teal / 500</div></div>
-                    <div class="swatch"><div class="chip" style="background:#f1f5f5"></div><div class="lab">surface</div></div>
-                    <div class="swatch"><div class="chip" style="background:#2a3338"></div><div class="lab">ink</div></div>
+                    <div class="swatch"><div class="chip" style="background:#1d4ed8"></div><div class="lab">blue / 700</div></div>
+                    <div class="swatch"><div class="chip" style="background:#3b82f6"></div><div class="lab">blue / 500</div></div>
+                    <div class="swatch"><div class="chip" style="background:#f1f5f9"></div><div class="lab">surface</div></div>
+                    <div class="swatch"><div class="chip" style="background:#0f172a"></div><div class="lab">ink</div></div>
                 </div>
             </div>
             <div class="specimen">
-                <div class="big" style="color:var(--teal-emphasis)">Clear Signal</div>
+                <div class="big" style="color:var(--brand-emphasis)">Clear Signal</div>
                 <p style="margin:.4rem 0 1.1rem;color:var(--ink-muted)">Inter · fixed rem scale · flat at rest</p>
                 <div class="row"><span class="k">Display</span><span style="font-weight:700;letter-spacing:-.02em">Keep it, don’t rip it out</span></div>
                 <div class="row"><span class="k">Body</span><span style="color:var(--ink)">Calm, professional, low ceremony.</span></div>
-                <div class="row"><span class="k">Accent</span><span><a href="#features">a considered teal link →</a></span></div>
+                <div class="row"><span class="k">Accent</span><span><a href="#features">a considered blue link →</a></span></div>
             </div>
         </div>
     </section>

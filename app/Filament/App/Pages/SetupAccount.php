@@ -25,7 +25,7 @@ final class SetupAccount extends Page implements HasForms
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-sparkles';
 
-    protected static string|\UnitEnum|null $navigationGroup = 'Account & Team';
+    protected static string|\UnitEnum|null $navigationGroup = 'Account';
 
     protected static ?string $navigationLabel = 'Get started';
 
@@ -89,7 +89,7 @@ final class SetupAccount extends Page implements HasForms
         });
 
         Notification::make()->title('Account setup complete')->success()->send();
-        $this->redirect(route('filament.app.pages.dashboard'));
+        $this->redirect(Home::getUrl(panel: 'app'));
     }
 
     private static function currentUser(): ?User
@@ -115,7 +115,7 @@ final class SetupAccount extends Page implements HasForms
     private function detailsStep(): Step
     {
         return Step::make('Your details')
-            ->description('Make your profile feel like you.')
+            ->description('Your name and timezone.')
             ->schema([
                 TextInput::make('name')->label('Display name')->required()->maxLength(255),
                 TextInput::make('timezone')->label('Timezone')->required()->rules(['timezone'])->maxLength(64)->helperText('Use an IANA timezone such as Europe/London or America/New_York.'),
@@ -125,7 +125,7 @@ final class SetupAccount extends Page implements HasForms
     private function teamStep(): Step
     {
         return Step::make('Your team')
-            ->description('Give your workspace a clear identity.')
+            ->description('Name your workspace.')
             ->schema([
                 TextInput::make('team_name')->label('Team name')->required()->maxLength(255)->helperText('You can invite teammates and change this later.'),
             ]);
@@ -134,7 +134,7 @@ final class SetupAccount extends Page implements HasForms
     private function connectionsStep(): Step
     {
         return Step::make('Connections')
-            ->description('Connect optional services when you are ready.')
+            ->description('Optional sign-in services.')
             ->schema([
                 Section::make('OAuth and API access')
                     ->description('OAuth connections are linked to your account. Application client IDs and secrets stay in the server environment; never paste those secrets into a team setting.')

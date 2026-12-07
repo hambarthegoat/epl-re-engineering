@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan Tampilan Aplikasi Setelah Re-engineering</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm; }
+  body { font-family: Georgia, "Times New Roman", serif; font-size: 10.5pt; line-height: 1.45; color: #111; max-width: 174mm; margin: 0 auto; }
+  h1 { font-size: 18pt; margin: 0 0 4px; }
+  h2 { font-size: 14pt; margin: 22px 0 8px; border-bottom: 1px solid #999; padding-bottom: 3px; }
+  h3 { font-size: 11.5pt; margin: 16px 0 6px; }
+  p { margin: 6px 0; text-align: justify; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0 12px; font-size: 9.5pt; }
+  th, td { border: 1px solid #999; padding: 3px 6px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  table.header { width: auto; margin: 10px 0 18px; font-size: 10.5pt; }
+  table.header td { border: none; padding: 1px 14px 1px 0; white-space: nowrap; }
+  table.header td:nth-child(2) { white-space: normal; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  .keep { page-break-inside: avoid; }
+  h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .meta { color: #444; margin-bottom: 6px; }
+  .page-break { page-break-before: always; }
+  ul, ol { margin: 4px 0 8px 22px; padding: 0; }
+  li { margin: 2px 0; }
+  figure { margin: 10px 0 14px; page-break-inside: avoid; }
+  figure img { display: block; max-width: 100%; max-height: 112mm; margin: 0 auto; border: 1px solid #bbb; }
+  figure.tall img { max-height: 190mm; }
+  figure .crop { height: 34mm; overflow: hidden; border: 1px solid #bbb; }
+  figure .crop img { width: 100%; max-height: none; border: none; }
+  figcaption { font-size: 9pt; margin-top: 4px; }
+  figcaption b { font-weight: bold; }
+  figcaption .where { color: #444; }
+  table.pair { table-layout: fixed; page-break-inside: avoid; }
+  table.pair td { border: none; padding: 0 4px 0 0; }
+  table.pair img { width: 100%; border: 1px solid #bbb; display: block; }
+  table.pair .lbl { font-size: 8.5pt; color: #444; margin: 0 0 2px; }
+  table.pair .note { font-size: 9pt; padding: 3px 0 12px; }
+  table.check td:last-child, table.check th:last-child { width: 9mm; text-align: center; }
+  .box { display: inline-block; width: 9pt; height: 9pt; border: 1px solid #333; }
+</style>
+</head>
+<body>
+
+<h1>Laporan Tampilan Aplikasi Setelah Re-engineering</h1>
+<p class="meta">Fitur, role, dan halaman, dengan tangkapan layar</p>
+<table class="header">
+<tr><td>Mata Kuliah</td><td>: Evolusi Perangkat Lunak</td></tr>
+<tr><td>Kelompok</td><td>: 9</td></tr>
+<tr><td>Anggota Kelompok</td><td>: Muhammad Ilham Akbar (5053241009)</td></tr>
+<tr><td></td><td>&nbsp; Muhammad Rasya Alghifari (5053241004)</td></tr>
+<tr><td></td><td>&nbsp; Alief Rif'an Madani (5053241013)</td></tr>
+<tr><td>Studi Kasus</td><td>: Liberu Social Network (Laravel 13, Filament 5, PHP 8.5)</td></tr>
+<tr><td>Branch</td><td>: <code>reengineering</code> (sesudah), <code>before-reengineering</code> (sebelum, commit <code>cc7cd85e</code>)</td></tr>
+<tr><td>Tanggal</td><td>: 7 Desember 2026</td></tr>
+</table>
+<h2>1. Ringkasan</h2>
+<p>Laporan ini mendokumentasikan tampilan aplikasi setelah re-engineering, supaya setiap fitur bisa dicek satu per satu. Setiap gambar diberi keterangan URL, role yang dipakai saat membuka halaman, dan hal yang perlu diperhatikan.</p>
+<p>Kedua versi dijalankan lewat Docker. Versi sesudah ada di <code>http://127.0.0.1:8088</code> dan versi sebelum di <code>http://127.0.0.1:8089</code>. Screenshot diambil otomatis dengan Microsoft Edge headless, lebar layar 1366 px, semuanya dalam mode terang. Dua akun dipakai:</p>
+<ul>
+<li><b>Admin User</b>: akun hasil seeder, role <code>super_admin</code> di tim <i>Default</i>.</li>
+<li><b>Demo Member</b>: akun anggota biasa yang didaftarkan lewat <code>/register</code> untuk laporan ini. Kata sandinya sama dengan akun admin seeder.</li>
+</ul>
+<p>Data uji yang ada di gambar: satu post dari Admin User (dengan like dan komentar) dan satu post dari Demo Member. Gambar 4 dan 5 memakai akun sementara <i>Anggota Baru</i> untuk menunjukkan alur pengguna yang benar-benar baru. Akun itu dihapus lagi setelah screenshot diambil.</p>
+<h3>Identitas tampilan baru</h3>
+<p>Panel anggota <code>/app</code> sengaja dibuat berbeda dari versi sebelum re-engineering:</p>
+<ul>
+<li><b>Warna putih dan biru.</b> Latar putih dengan aksen biru dan abu Slate, tetap sama apa pun tema situs yang dipilih admin. Nama aplikasi <i>Liberu Social</i>, font Plus Jakarta Sans, logo baru berbentuk tiga titik yang terhubung, dan avatar inisial berwarna biru.</li>
+<li><b>Navigasi di bar atas.</b> Sidebar diganti bar putih berisi Home dan lima grup dropdown: Discover, Create, Communicate, Insights, Account. Menu yang aktif ditandai pil biru.</li>
+<li><b>Home tiga kolom di <code>/app</code>.</b> Kiri: kartu profil dan pintasan. Tengah: kotak tulis post dan timeline. Kanan: saran profil dengan tombol Follow, dan Explore.</li>
+<li><b>Halaman publik ikut biru.</b> Halaman depan, masuk, dan daftar memakai warna dan logo yang sama.</li>
+</ul>
+<p>Panel admin <code>/admin</code> tidak diubah: tetap memakai sidebar dan warna dari tema situs (Amber untuk tema default).</p>
+<h2>2. Role dan Hak Akses</h2>
+<p>Aplikasi memakai role Spatie yang terikat ke tim (<code>permission.teams = true</code>) dan permission dari Filament Shield. Selain role, ada aturan kepemilikan profil di modul sosial.</p>
+<table><tr><th>Role</th><th>Cara mendapat</th><th>Akses</th><th>Catatan</th></tr>
+<tr><td>Tamu</td><td>Belum masuk</td><td>Halaman depan, masuk, daftar, lupa kata sandi, login OAuth dan passkey.</td><td>Tidak bisa membuka <code>/app</code> maupun <code>/admin</code>.</td></tr>
+<tr><td>Anggota</td><td>Daftar di <code>/register</code>. Setiap akun otomatis punya tim pribadi.</td><td>Seluruh panel <code>/app</code>, wizard <code>/app/setup-account</code>, dan API dengan token Sanctum.</td><td>Membuka <code>/admin</code> mendapat 403.</td></tr>
+<tr><td><code>admin</code></td><td>Role Spatie di tim mana pun. Belum di-seed.</td><td>Boleh masuk <code>/admin</code>, tetapi setiap menu dijaga permission Shield.</td><td>Tabel permission masih kosong karena <code>shield:generate</code> belum dijalankan, jadi role ini belum bisa membuka menu apa pun.</td></tr>
+<tr><td><code>super_admin</code></td><td>Di-seed untuk Admin User di tim <i>Default</i>.</td><td>Semua menu <code>/admin</code>, Horizon, Pulse, Telescope, dan administrasi sosial: memutuskan laporan moderasi, verifikasi dan suspend profil.</td><td><code>/dashboard</code> mengarahkan ke <code>/admin/1</code>. Role lain diarahkan ke <code>/app</code>.</td></tr>
+<tr><td>Daftar <code>ADMIN_EMAILS</code></td><td>Email di variabel lingkungan. Kosong di dev.</td><td>Dianggap admin untuk Horizon, Pulse, Telescope, dan moderasi.</td><td>Tidak membuka panel <code>/admin</code>.</td></tr>
+<tr><td>Pemilik profil</td><td>Aturan modul sosial, bukan role.</td><td>Hanya pemilik yang mengubah profil, menghapus post, dan mengelola media miliknya.</td><td>Profil <i>suspended</i> atau <i>deleted</i> hanya bisa dibaca. Blokir menyembunyikan konten dua arah. Profil privat tidak bisa dibaca pengguna lain.</td></tr>
+</table>
+<p>Role <code>panel_user</code> aktif di konfigurasi Shield tetapi tidak di-seed dan tidak dipakai. Jetstream juga tidak mendefinisikan role tim.</p>
+<h2>3. Peta Halaman</h2>
+<h3>3.1 Panel anggota <code>/app</code></h3>
+<p>Menu ada di bar atas. Home berdiri sendiri, sedangkan halaman lain dikelompokkan dalam lima dropdown.</p>
+<table><tr><th>Menu atas</th><th>Halaman</th><th>URL</th><th>Fungsi</th></tr>
+<tr><td>Home</td><td>Home</td><td><code>/app</code></td><td>Timeline: tulis post, like, komentar, hapus post sendiri. Tab Following dan Everyone. Kolom samping berisi kartu profil, pintasan, saran profil, dan Explore.</td></tr>
+<tr><td>Discover</td><td>Communities</td><td><code>/app/communities</code></td><td>Daftar komunitas.</td></tr>
+<tr><td></td><td>Search</td><td><code>/app/search</code></td><td>Cari post, komunitas, dan acara.</td></tr>
+<tr><td></td><td>Relationships</td><td><code>/app/relationships</code></td><td>Profil yang diikuti.</td></tr>
+<tr><td></td><td>Blocks</td><td><code>/app/blocks</code></td><td>Profil yang diblokir.</td></tr>
+<tr><td></td><td>Lists</td><td><code>/app/lists</code></td><td>Kelompok profil buatan pengguna.</td></tr>
+<tr><td></td><td>Suggestions</td><td><code>/app/suggestions</code></td><td>Saran profil, masing-masing dengan tombol Follow.</td></tr>
+<tr><td>Create</td><td>Assets</td><td><code>/app/assets</code></td><td>Media yang diunggah.</td></tr>
+<tr><td></td><td>Publications</td><td><code>/app/publications</code></td><td>Post milik pengguna beserta status.</td></tr>
+<tr><td>Communicate</td><td>Engagements</td><td><code>/app/engagements</code></td><td>Riwayat like dan komentar.</td></tr>
+<tr><td></td><td>Events</td><td><code>/app/events</code></td><td>Acara.</td></tr>
+<tr><td></td><td>Conversations</td><td><code>/app/conversations</code></td><td>Pesan langsung dan grup.</td></tr>
+<tr><td></td><td>Notifications</td><td><code>/app/notifications</code></td><td>Notifikasi.</td></tr>
+<tr><td>Insights</td><td>Dashboard</td><td><code>/app/dashboard</code></td><td>Analitik jaringan. Hanya admin dan pemegang izin analytics yang melihat angka.</td></tr>
+<tr><td></td><td>Reports</td><td><code>/app/reports</code></td><td>Antrean moderasi (admin). Anggota hanya melihat penjelasan.</td></tr>
+<tr><td>Account</td><td>Get started</td><td><code>/app/setup-account</code></td><td>Wizard onboarding akun baru. Menu hilang setelah selesai.</td></tr>
+<tr><td></td><td>Profile</td><td><code>/app/edit-profile</code></td><td>Profil sosial: handle, bio, visibilitas.</td></tr>
+<tr><td></td><td>Social Core</td><td><code>/app/social-core-settings</code></td><td>Pengaturan jaringan untuk tim aktif.</td></tr>
+<tr><td></td><td>Security &amp; Preferences</td><td><code>/app/account-security</code></td><td>Preferensi dan sesi aktif.</td></tr>
+</table>
+<p>Alamat lama <code>/app/home</code> tidak ada lagi. Dashboard bawaan Filament juga dihapus dari <code>/app</code>, sehingga hanya ada satu menu Dashboard, yaitu analitik di grup Insights.</p>
+<h3>3.2 Panel admin <code>/admin/{tim}</code> dan halaman lain</h3>
+<table><tr><th>Halaman</th><th>URL</th><th>Role</th><th>Fungsi</th></tr>
+<tr><td>Dashboard</td><td><code>/admin/1</code></td><td>super_admin</td><td>Halaman awal admin.</td></tr>
+<tr><td>Users</td><td><code>/admin/1/users</code></td><td>super_admin</td><td>Kelola pengguna dan role.</td></tr>
+<tr><td>Teams</td><td><code>/admin/1/teams</code></td><td>super_admin</td><td>Kelola tim.</td></tr>
+<tr><td>Roles</td><td><code>/admin/1/shield/roles</code></td><td>super_admin</td><td>Role dan permission (Shield).</td></tr>
+<tr><td>Modules</td><td><code>/admin/1/modules</code></td><td>super_admin</td><td>Aktif/nonaktif modul fitur.</td></tr>
+<tr><td>Site Settings</td><td><code>/admin/1/manage-site-settings</code></td><td>super_admin</td><td>Tema dan identitas situs.</td></tr>
+<tr><td>Horizon</td><td><code>/horizon</code></td><td>admin (<code>isAdmin</code>)</td><td>Antrean Redis.</td></tr>
+<tr><td>Pulse</td><td><code>/pulse</code></td><td>admin (<code>isAdmin</code>)</td><td>Monitoring performa.</td></tr>
+<tr><td>Profil Jetstream</td><td><code>/user/profile</code></td><td>Anggota</td><td>Kata sandi, 2FA, passkey, sesi, hapus akun. <b>Error 500.</b></td></tr>
+<tr><td>Token API</td><td><code>/user/api-tokens</code></td><td>Anggota</td><td>Membuat token Sanctum. <b>Error 500.</b></td></tr>
+<tr><td>Pengaturan tim</td><td><code>/teams/{id}</code></td><td>Anggota tim</td><td>Anggota dan undangan tim. <b>Error 500.</b></td></tr>
+<tr><td>Health check</td><td><code>/up</code>, <code>/ready</code></td><td>Publik</td><td>Status aplikasi.</td></tr>
+</table>
+<h3>3.3 API</h3>
+<p>Semua endpoint di bawah memakai <code>auth:sanctum</code>, jadi butuh token API. Beberapa aksi hanya tersedia di sini, belum ada tombolnya di UI: membuat komunitas dan acara, mengirim pesan, mengunggah media. Follow sudah bisa dari UI.</p>
+<table><tr><th>Prefix</th><th>Endpoint</th><th>Prefix</th><th>Endpoint</th></tr>
+<tr><td><code>/api/v1/social-network/social-graph</code></td><td>14</td><td><code>/api/v1/social-network/communities</code></td><td>4</td></tr>
+<tr><td><code>/api/v1/social-network/messaging</code></td><td>13</td><td><code>/api/v1/social-network/engagement</code></td><td>4</td></tr>
+<tr><td><code>/api/v1/social-network/media</code></td><td>11</td><td><code>/api/v1/social-network/discovery</code></td><td>3</td></tr>
+<tr><td><code>/api/v1/social-network/events</code></td><td>8</td><td><code>/api/v1/social-network/federation</code></td><td>3</td></tr>
+<tr><td><code>/api/v1/social-network/profiles</code></td><td>7</td><td><code>/api/v1/social-network/feed</code></td><td>2</td></tr>
+<tr><td><code>/api/v1/social-network/publishing</code></td><td>7</td><td><code>/api/v1/social-network/moderation</code></td><td>2</td></tr>
+<tr><td><code>/api/v1/social-network/notifications</code></td><td>6</td><td><code>/api/v1/social-network/social-core</code></td><td>2</td></tr>
+<tr><td><code>/api/v1/webhooks</code></td><td>5</td><td><code>/api/v1/social-network/analytics</code></td><td>1</td></tr>
+<tr><td><code>/api/search</code></td><td>2</td><td></td><td></td></tr>
+</table>
+<h2 class="page-break">4. Tangkapan Layar</h2>
+<h3>4.1 Halaman publik</h3>
+<figure class="tall"><img src="screenshots/01-welcome.jpg" alt="Halaman depan"><figcaption><b>Gambar 1. Halaman depan</b> <span class="where">&middot; <code>/</code> &middot; Tamu</span><br>Landing page dengan warna biru dan logo baru. <i>Get started</i> menuju pendaftaran, <i>Log in</i> menuju halaman masuk.</figcaption></figure>
+<figure><img src="screenshots/02-login.jpg" alt="Masuk"><figcaption><b>Gambar 2. Masuk</b> <span class="where">&middot; <code>/login</code> &middot; Tamu</span><br>Kartu masuk memakai logo dan warna biru yang sama. Masuk dengan email dan kata sandi, atau lewat GitHub, Google, Facebook, dan Twitter. Tombol OAuth baru berfungsi kalau kredensial provider diisi di <code>.env</code>.</figcaption></figure>
+<figure><img src="screenshots/03-register.jpg" alt="Daftar"><figcaption><b>Gambar 3. Daftar</b> <span class="where">&middot; <code>/register</code> &middot; Tamu</span><br>Membuat akun anggota. Setelah mendaftar, pengguna diarahkan ke wizard Setup Account.</figcaption></figure>
+<h3 class="page-break">4.2 Panel anggota <code>/app</code></h3>
+<figure><img src="screenshots/20-onboarding.jpg" alt="Setup Account"><figcaption><b>Gambar 4. Setup Account</b> <span class="where">&middot; <code>/app/setup-account</code> &middot; Anggota baru</span><br>Wizard tiga langkah: detail profil (nama tampilan, zona waktu), tim, dan koneksi akun OAuth. Menu <i>Get started</i> ada di grup Account sampai onboarding selesai. Setelah selesai, pengguna langsung diarahkan ke Home (Gambar 5).</figcaption></figure>
+<figure class="tall"><img src="screenshots/21-home-empty.jpg" alt="Home untuk anggota baru"><figcaption><b>Gambar 5. Home untuk anggota baru</b> <span class="where">&middot; <code>/app</code> &middot; Anggota baru</span><br>Tujuan setelah Setup Account. Kolom kiri: kartu profil (sampul biru, jumlah post, following, followers) dan pintasan <i>Your space</i>. Tengah: kotak tulis post dengan pilihan audiens dan batas 5000 karakter, tab Following/Everyone, dan empty state yang mengarah ke tab Everyone. Kanan: <i>People you may know</i> dengan tombol Follow, dan kotak Explore.</figcaption></figure>
+<figure class="tall"><img src="screenshots/22-home-everyone.jpg" alt="Home, tab Everyone"><figcaption><b>Gambar 6. Home, tab Everyone</b> <span class="where">&middot; <code>/app?tab=everyone</code> &middot; Anggota</span><br>Post publik dari semua profil. Like yang aktif berwarna merah muda, komentar tampil dalam gelembung dengan kotak balasan. Ikon hapus hanya muncul di post milik sendiri.</figcaption></figure>
+<figure><img src="screenshots/23-home-following.jpg" alt="Home, tab Following"><figcaption><b>Gambar 7. Home, tab Following</b> <span class="where">&middot; <code>/app</code> &middot; Anggota</span><br>Post dari profil yang diikuti ditambah post sendiri. Demo Member belum mengikuti siapa pun, jadi hanya post sendiri yang muncul.</figcaption></figure>
+<figure><img src="screenshots/44-topnav-discover.jpg" alt="Menu atas, grup Discover"><figcaption><b>Gambar 8. Menu atas, grup Discover</b> <span class="where">&middot; <code>/app</code> &middot; Anggota</span><br>Setiap grup di bar atas membuka dropdown. Grup yang memuat halaman aktif ditandai pil biru, seperti Home pada gambar ini.</figcaption></figure>
+<figure><img src="screenshots/24-publications.jpg" alt="Publications"><figcaption><b>Gambar 9. Publications</b> <span class="where">&middot; <code>/app/publications</code> &middot; Anggota</span><br>Post milik pengguna (draft, terjadwal, terbit) beserta audiens dan status. Tombol <i>Write a post</i> untuk menulis post baru.</figcaption></figure>
+<figure><img src="screenshots/25-engagements.jpg" alt="Engagements"><figcaption><b>Gambar 10. Engagements</b> <span class="where">&middot; <code>/app/engagements</code> &middot; Anggota</span><br>Riwayat aktivitas pengguna: komentar dan reaksi yang pernah diberikan.</figcaption></figure>
+<figure><img src="screenshots/26-notifications.jpg" alt="Notifications"><figcaption><b>Gambar 11. Notifications</b> <span class="where">&middot; <code>/app/notifications</code> &middot; Anggota</span><br>Kotak notifikasi. Masih kosong pada data uji.</figcaption></figure>
+<figure><img src="screenshots/27-relationships.jpg" alt="Relationships"><figcaption><b>Gambar 12. Relationships</b> <span class="where">&middot; <code>/app/relationships</code> &middot; Anggota</span><br>Profil yang diikuti atau sedang diminta untuk diikuti. Kosong karena Demo Member belum mengikuti siapa pun. Follow dilakukan dari <i>People you may know</i> di Home atau dari halaman Suggestions.</figcaption></figure>
+<figure><img src="screenshots/28-blocks.jpg" alt="Blocks"><figcaption><b>Gambar 13. Blocks</b> <span class="where">&middot; <code>/app/blocks</code> &middot; Anggota</span><br>Profil yang diblokir. Pemblokiran menyembunyikan konten di kedua arah.</figcaption></figure>
+<figure><img src="screenshots/29-lists.jpg" alt="Lists"><figcaption><b>Gambar 14. Lists</b> <span class="where">&middot; <code>/app/lists</code> &middot; Anggota</span><br>Kelompok profil yang dibuat pengguna.</figcaption></figure>
+<figure><img src="screenshots/30-suggestions.jpg" alt="Suggestions"><figcaption><b>Gambar 15. Suggestions</b> <span class="where">&middot; <code>/app/suggestions</code> &middot; Anggota</span><br>Profil publik yang belum terhubung dengan pengguna (<i>People you may know</i>), lengkap dengan nama dan tombol Follow. Setelah diklik, tombol berubah menjadi <i>Following</i>.</figcaption></figure>
+<figure><img src="screenshots/31-communities.jpg" alt="Communities"><figcaption><b>Gambar 16. Communities</b> <span class="where">&middot; <code>/app/communities</code> &middot; Anggota</span><br>Komunitas yang bisa dijelajahi dan diikuti. Membuat komunitas baru hanya bisa lewat API.</figcaption></figure>
+<figure><img src="screenshots/32-events.jpg" alt="Events"><figcaption><b>Gambar 17. Events</b> <span class="where">&middot; <code>/app/events</code> &middot; Anggota</span><br>Acara mendatang dan yang sudah lewat.</figcaption></figure>
+<figure><img src="screenshots/33-conversations.jpg" alt="Conversations"><figcaption><b>Gambar 18. Conversations</b> <span class="where">&middot; <code>/app/conversations</code> &middot; Anggota</span><br>Percakapan langsung dan grup.</figcaption></figure>
+<figure><img src="screenshots/34-assets.jpg" alt="Assets"><figcaption><b>Gambar 19. Assets</b> <span class="where">&middot; <code>/app/assets</code> &middot; Anggota</span><br>Gambar, video, dan audio yang diunggah pengguna.</figcaption></figure>
+<figure><img src="screenshots/35-search.jpg" alt="Search"><figcaption><b>Gambar 20. Search</b> <span class="where">&middot; <code>/app/search</code> &middot; Anggota</span><br>Pencarian post, komunitas, dan acara. Hasilnya konten publik dan konten milik sendiri.</figcaption></figure>
+<figure><img src="screenshots/36-reports-member.jpg" alt="Reports dilihat anggota"><figcaption><b>Gambar 21. Reports dilihat anggota</b> <span class="where">&middot; <code>/app/reports</code> &middot; Anggota</span><br>Anggota hanya melihat penjelasan bahwa laporan ditinjau oleh administrator. Bandingkan dengan Gambar 38.</figcaption></figure>
+<figure><img src="screenshots/37-analytics-member.jpg" alt="Dashboard analytics dilihat anggota"><figcaption><b>Gambar 22. Dashboard analytics dilihat anggota</b> <span class="where">&middot; <code>/app/dashboard</code> &middot; Anggota</span><br>Dibuka dari menu Insights. Angka pertumbuhan hanya untuk administrator dan anggota yang diberi izin analytics. Bandingkan dengan Gambar 39.</figcaption></figure>
+<figure><img src="screenshots/38-edit-profile.jpg" alt="Edit Profile"><figcaption><b>Gambar 23. Edit Profile</b> <span class="where">&middot; <code>/app/edit-profile</code> &middot; Anggota</span><br>Handle, bio, atribut tambahan, path avatar, visibilitas (public/private), dan status lifecycle. Status verifikasi terkunci, hanya admin yang mengubahnya.</figcaption></figure>
+<figure><img src="screenshots/39-account-security.jpg" alt="Security &amp;amp; Preferences"><figcaption><b>Gambar 24. Security &amp; Preferences</b> <span class="where">&middot; <code>/app/account-security</code> &middot; Anggota</span><br>Preferensi (bahasa, zona waktu, tampilan, mata uang) dan sesi aktif. Teksnya menyebut ganti kata sandi, 2FA, token API, dan hapus akun, tetapi tombolnya tidak ada di sini. Aksi itu ada di <code>/user/profile</code> yang sedang error (Gambar 45).</figcaption></figure>
+<figure><img src="screenshots/40-social-core-settings.jpg" alt="Social Core Settings"><figcaption><b>Gambar 25. Social Core Settings</b> <span class="where">&middot; <code>/app/social-core-settings</code> &middot; Anggota (tim aktifnya)</span><br>Mode deployment, pengaturan jaringan, terminologi, kebijakan fitur, dan shared ID untuk tim aktif. Setiap anggota punya tim pribadi, jadi ia hanya mengubah pengaturan timnya sendiri.</figcaption></figure>
+<figure><img src="screenshots/41-admin-forbidden.jpg" alt="Anggota membuka /admin"><figcaption><b>Gambar 26. Anggota membuka /admin</b> <span class="where">&middot; <code>/admin</code> &middot; Anggota</span><br>Anggota tanpa role <code>admin</code> atau <code>super_admin</code> mendapat 403 Forbidden.</figcaption></figure>
+<figure class="tall"><img src="screenshots/43-home-mobile.jpg" alt="Home, tampilan ponsel"><figcaption><b>Gambar 27. Home, tampilan ponsel</b> <span class="where">&middot; <code>/app</code> &middot; Anggota</span><br>Lebar 390 px. Menu atas berubah menjadi menu hamburger, kolom samping disembunyikan, dan timeline memenuhi layar.</figcaption></figure>
+<h3 class="page-break">4.3 Panel admin dan operasional</h3>
+<figure><img src="screenshots/10-admin-landing.jpg" alt="Dashboard admin"><figcaption><b>Gambar 28. Dashboard admin</b> <span class="where">&middot; <code>/admin/1</code> &middot; super_admin</span><br>Setelah login, <code>/dashboard</code> mengarahkan super admin ke tim default. Isinya widget akun dan info Filament. Pemilih tim ada di kiri atas.</figcaption></figure>
+<figure><img src="screenshots/11-admin-users.jpg" alt="Users"><figcaption><b>Gambar 29. Users</b> <span class="where">&middot; <code>/admin/1/users</code> &middot; super_admin</span><br>Daftar pengguna dengan role dan status verifikasi email. Bisa tambah, ubah, dan hapus.</figcaption></figure>
+<figure><img src="screenshots/12-admin-user-edit.jpg" alt="Edit user"><figcaption><b>Gambar 30. Edit user</b> <span class="where">&middot; <code>/admin/1/users/2/edit</code> &middot; super_admin</span><br>Mengubah nama, email, kata sandi, waktu verifikasi email, dan role pengguna.</figcaption></figure>
+<figure><img src="screenshots/13-admin-teams.jpg" alt="Teams"><figcaption><b>Gambar 31. Teams</b> <span class="where">&middot; <code>/admin/1/teams</code> &middot; super_admin</span><br>Daftar tim, pemiliknya, dan penanda tim pribadi.</figcaption></figure>
+<figure><img src="screenshots/14-admin-roles.jpg" alt="Roles"><figcaption><b>Gambar 32. Roles</b> <span class="where">&middot; <code>/admin/1/shield/roles</code> &middot; super_admin</span><br>Hanya ada role Super Admin dengan 0 permission tersimpan, karena <code>shield:generate</code> belum dijalankan. Super admin tetap bisa semua karena dilewatkan oleh Shield.</figcaption></figure>
+<figure class="tall"><img src="screenshots/15-admin-role-edit.jpg" alt="Edit role"><figcaption><b>Gambar 33. Edit role</b> <span class="where">&middot; <code>/admin/1/shield/roles/1/edit</code> &middot; super_admin</span><br>Permission dipilih per resource (38 resource, 2 halaman): view, create, update, delete, dan seterusnya.</figcaption></figure>
+<figure><img src="screenshots/16-admin-modules.jpg" alt="Modules"><figcaption><b>Gambar 34. Modules</b> <span class="where">&middot; <code>/admin/1/modules</code> &middot; super_admin</span><br>Kosong. Halaman ini hanya menampilkan modul yang manifest-nya ditandai sebagai <i>feature</i>, dan belum ada yang ditandai begitu. Modul tetap aktif lewat <code>default_enabled</code>.</figcaption></figure>
+<figure class="tall"><img src="screenshots/17-admin-site-settings.jpg" alt="Site Settings"><figcaption><b>Gambar 35. Site Settings</b> <span class="where">&middot; <code>/admin/1/manage-site-settings</code> &middot; super_admin</span><br>Tema situs, informasi situs (nama, email, telepon, alamat, mata uang, bahasa default), dan tautan media sosial.</figcaption></figure>
+<figure><img src="screenshots/18-horizon.jpg" alt="Horizon"><figcaption><b>Gambar 36. Horizon</b> <span class="where">&middot; <code>/horizon</code> &middot; admin (<code>isAdmin</code>)</span><br>Dashboard antrean Redis: throughput, job gagal, dan proses yang berjalan.</figcaption></figure>
+<figure><img src="screenshots/19-pulse.jpg" alt="Pulse"><figcaption><b>Gambar 37. Pulse</b> <span class="where">&middot; <code>/pulse</code> &middot; admin (<code>isAdmin</code>)</span><br>Kosong karena <code>PULSE_ENABLED=false</code> di lingkungan dev.</figcaption></figure>
+<figure><img src="screenshots/50-app-reports-admin.jpg" alt="Reports dilihat admin"><figcaption><b>Gambar 38. Reports dilihat admin</b> <span class="where">&middot; <code>/app/reports</code> &middot; super_admin</span><br>Antrean moderasi. Admin memutuskan laporan dari anggota. Saat ini tidak ada laporan.</figcaption></figure>
+<figure><img src="screenshots/51-app-analytics-admin.jpg" alt="Dashboard analytics dilihat admin"><figcaption><b>Gambar 39. Dashboard analytics dilihat admin</b> <span class="where">&middot; <code>/app/dashboard</code> &middot; super_admin</span><br>Admin boleh melihat angka, tetapi belum ada snapshot karena aktivitas jaringan masih sedikit.</figcaption></figure>
+<h3 class="page-break">4.4 Sebelum dan sesudah re-engineering</h3>
+<p>Perubahan yang terlihat: panel <code>/app</code> berganti dari sidebar dan warna Amber bawaan Filament ke identitas putih-biru dengan navigasi di bar atas, font dan logo sendiri. Halaman awal anggota menjadi Home tiga kolom dengan timeline, dan halaman modul yang sebelumnya rusak atau berupa teks mentah kini memakai kartu dan empty state.</p>
+<table class="pair"><tr><td><p class="lbl">Sebelum (port 8089)</p><img src="screenshots/70-before-app.jpg" alt=""></td><td><p class="lbl">Sesudah (port 8088)</p><img src="screenshots/22-home-everyone.jpg" alt=""></td></tr><tr><td colspan="2" class="note"><b>Gambar 40.</b> Halaman awal <code>/app</code>. Sebelumnya dashboard bawaan Filament dengan sidebar. Sekarang Home tiga kolom dengan navigasi atas: profil, timeline (tulis post, like, komentar), dan saran profil.</td></tr></table>
+<table class="pair"><tr><td><p class="lbl">Sebelum (port 8089)</p><img src="screenshots/71-before-entries.jpg" alt=""></td><td><p class="lbl">Sesudah (port 8088)</p><img src="screenshots/23-home-following.jpg" alt=""></td></tr><tr><td colspan="2" class="note"><b>Gambar 41.</b> Feed. Halaman Entries lama hanya mencetak ID publikasi dan skor sebagai teks. Sekarang diganti timeline Home.</td></tr></table>
+<table class="pair"><tr><td><p class="lbl">Sebelum (port 8089)</p><img src="screenshots/72-before-publications.jpg" alt=""></td><td><p class="lbl">Sesudah (port 8088)</p><img src="screenshots/24-publications.jpg" alt=""></td></tr><tr><td colspan="2" class="note"><b>Gambar 42.</b> Publications. Sebelumnya error 500 (<code>ArgumentCountError</code>). Sekarang daftar post milik pengguna.</td></tr></table>
+<table class="pair"><tr><td><p class="lbl">Sebelum (port 8089)</p><img src="screenshots/73-before-relationships.jpg" alt=""></td><td><p class="lbl">Sesudah (port 8088)</p><img src="screenshots/27-relationships.jpg" alt=""></td></tr><tr><td colspan="2" class="note"><b>Gambar 43.</b> Relationships. Sebelumnya teks polos <i>No relationships.</i> Sekarang kartu dengan empty state dan petunjuk.</td></tr></table>
+<table class="pair"><tr><td><p class="lbl">Sebelum (port 8089)</p><img src="screenshots/74-before-reports.jpg" alt=""></td><td><p class="lbl">Sesudah (port 8088)</p><img src="screenshots/36-reports-member.jpg" alt=""></td></tr><tr><td colspan="2" class="note"><b>Gambar 44.</b> Reports. Sebelumnya halaman kosong tanpa isi. Sekarang anggota mendapat penjelasan dan admin melihat antrean moderasi.</td></tr></table>
+<div class="keep"><h3>4.5 Halaman Jetstream yang error</h3><figure><div class="crop"><img src="screenshots/60-user-profile.jpg" alt="Profil Jetstream"></div><figcaption><b>Gambar 45. Profil Jetstream</b> <span class="where">&middot; <code>/user/profile</code> &middot; Anggota</span><br>Error 500: <code>Class "Inertia\Inertia" not found</code>. Konfigurasi Jetstream memakai <code>'stack' =&gt; 'inertia'</code>, padahal paket Inertia tidak terpasang. Halaman <code>/teams/1</code> dan <code>/user/api-tokens</code> gagal dengan error yang sama. Masalah ini sudah ada sebelum re-engineering.</figcaption></figure></div>
+<h2>5. Temuan</h2>
+<p>T2 dan T3 diperbaiki bersamaan dengan desain ulang tampilan, dan T6 sebagian. Temuan lain masih terbuka.</p>
+<table><tr><th>No</th><th>Temuan</th><th>Dampak</th><th>Status</th></tr>
+<tr><td>T1</td><td>Profil Jetstream, pengaturan tim, dan token API error 500 (Gambar 45).</td><td>Tidak bisa ganti kata sandi, mengatur 2FA, atau membuat token API dari UI. Karena token tidak bisa dibuat, API juga tidak bisa dipakai.</td><td>Terbuka</td></tr>
+<tr><td>T2</td><td>Nama rute <code>filament.app.pages.dashboard</code> dipakai dua halaman.</td><td>Ada dua menu <i>Dashboard</i> di sidebar <code>/app</code>.</td><td><b>Selesai.</b> Dashboard bawaan Filament dihapus dari <code>/app</code>. Analitik tetap di <code>/app/dashboard</code>, menu Insights.</td></tr>
+<tr><td>T3</td><td>Setup Account selesai mengarah ke Dashboard, bukan Home.</td><td>Anggota baru melihat halaman analitik yang dibatasi, bukan timeline.</td><td><b>Selesai.</b> Sekarang mengarah ke Home di <code>/app</code> (Gambar 5).</td></tr>
+<tr><td>T4</td><td>Halaman Modules kosong (Gambar 34).</td><td>Admin tidak bisa menyalakan atau mematikan modul dari UI.</td><td>Terbuka</td></tr>
+<tr><td>T5</td><td>Role <code>admin</code> belum di-seed dan permission Shield masih 0.</td><td>Hanya super admin yang bisa memakai <code>/admin</code>.</td><td>Terbuka</td></tr>
+<tr><td>T6</td><td>Membuat komunitas dan acara, kirim pesan, dan unggah media hanya lewat API.</td><td>Sebagian besar halaman modul di <code>/app</code> hanya menampilkan data.</td><td>Sebagian. Follow kini tersedia di Home dan Suggestions.</td></tr>
+<tr><td>T7</td><td>Pulse kosong dan analytics belum punya snapshot.</td><td>Normal untuk lingkungan dev, bukan bug.</td><td>Bukan bug</td></tr>
+</table>
+<h2 class="page-break">6. Daftar Periksa</h2>
+<p>Urutan pengecekan manual yang disarankan. Centang kolom terakhir setelah dicoba.</p>
+<table class="check"><tr><th>No</th><th>Langkah</th><th>Hasil yang diharapkan</th><th>&#10003;</th></tr>
+<tr><td>1</td><td>Daftar akun baru di <code>/register</code>.</td><td>Diarahkan ke Setup Account.</td><td><span class="box"></span></td></tr>
+<tr><td>2</td><td>Selesaikan Setup Account.</td><td>Diarahkan ke Home di <code>/app</code>.</td><td><span class="box"></span></td></tr>
+<tr><td>3</td><td>Tulis post dengan audiens <i>Everyone</i> di Home.</td><td>Muncul di tab Everyone dan Following.</td><td><span class="box"></span></td></tr>
+<tr><td>4</td><td>Like dan komentari post akun lain.</td><td>Angka like dan komentar bertambah. Muncul di Engagements.</td><td><span class="box"></span></td></tr>
+<tr><td>5</td><td>Hapus post sendiri.</td><td>Post hilang. Post akun lain tidak punya ikon hapus.</td><td><span class="box"></span></td></tr>
+<tr><td>6</td><td>Ubah visibilitas di Edit Profile, lalu simpan.</td><td>Perubahan tersimpan setelah dimuat ulang.</td><td><span class="box"></span></td></tr>
+<tr><td>7</td><td>Sebagai anggota, buka <code>/admin</code> dan <code>/horizon</code>.</td><td>Keduanya 403.</td><td><span class="box"></span></td></tr>
+<tr><td>8</td><td>Sebagai super admin, buka <code>/dashboard</code>.</td><td>Diarahkan ke <code>/admin/1</code>.</td><td><span class="box"></span></td></tr>
+<tr><td>9</td><td>Bandingkan <code>/app/reports</code> sebagai anggota dan admin.</td><td>Anggota melihat penjelasan, admin melihat antrean.</td><td><span class="box"></span></td></tr>
+<tr><td>10</td><td>Perkecil jendela sampai seukuran ponsel.</td><td>Menu atas berubah menjadi hamburger dan tidak ada teks yang bertumpuk.</td><td><span class="box"></span></td></tr>
+<tr><td>11</td><td>Buka <code>/user/profile</code>.</td><td>Masih error 500 (T1).</td><td><span class="box"></span></td></tr>
+<tr><td>12</td><td>Buka port 8089 dan 8088 berdampingan.</td><td>Perbedaan seperti bagian 4.4.</td><td><span class="box"></span></td></tr>
+<tr><td>13</td><td>Buka grup Insights di bar atas, lalu Dashboard.</td><td>Halaman analitik terbuka di <code>/app/dashboard</code>. Hanya ada satu menu Dashboard.</td><td><span class="box"></span></td></tr>
+<tr><td>14</td><td>Buka <code>/app/home</code>.</td><td>404, karena Home sekarang ada di <code>/app</code>.</td><td><span class="box"></span></td></tr>
+<tr><td>15</td><td>Klik Follow di <i>People you may know</i>.</td><td>Muncul notifikasi, profil hilang dari daftar saran, angka Following bertambah, dan post profil itu muncul di tab Following.</td><td><span class="box"></span></td></tr>
+</table>
+
+</body>
+</html>

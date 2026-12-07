@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Authorization\ProfileLifecycleGuard;
 use App\Authorization\SocialNetworkGate;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Liberu\SocialNetwork\Profiles\Models\Profile;
 
 final class SocialNetworkAuthorizationServiceProvider extends ServiceProvider
 {
@@ -17,5 +19,9 @@ final class SocialNetworkAuthorizationServiceProvider extends ServiceProvider
         $gate = new SocialNetworkGate();
 
         Gate::before($gate(...));
+
+        // Resolved per update rather than once, so the guard reads the user of
+        // the current request (and of the current Octane worker request).
+        Profile::updating(fn (Profile $profile) => app(ProfileLifecycleGuard::class)($profile));
     }
 }

@@ -11,6 +11,12 @@ use Liberu\Foundation\Organizations\Models\Team;
 
 class AdminPanelProvider extends HostPanelProvider
 {
+    /**
+     * The panel's Tailwind theme: the members' panel theme plus the sidebar
+     * shell and the module views only the back office renders.
+     */
+    public const string THEME = 'resources/css/filament/admin/theme.css';
+
     protected function definePanel(Panel $panel): Panel
     {
         return $panel
@@ -18,6 +24,9 @@ class AdminPanelProvider extends HostPanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->viteTheme(self::THEME)
+            // Narrower than Filament's 20rem, so a resource table fits beside it at 1024px.
+            ->sidebarWidth('16rem')
             ->navigationGroups([
                 'Overview',
                 'People & Access',
@@ -31,6 +40,11 @@ class AdminPanelProvider extends HostPanelProvider
             ->tenantMiddleware([
                 SyncShieldTenant::class,
             ], isPersistent: true);
+    }
+
+    protected function brandCaption(): string
+    {
+        return 'Admin';
     }
 
     protected function apiTokensFallbackRoute(): string

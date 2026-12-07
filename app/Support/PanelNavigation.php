@@ -23,7 +23,7 @@ final class PanelNavigation
     private function appGroups(): array
     {
         return [
-            'Liberu\\SocialNetwork\\Analytics\\Filament\\Pages\\Dashboard' => 'Workspace',
+            'Liberu\\SocialNetwork\\Analytics\\Filament\\Pages\\Dashboard' => 'Insights',
             'Liberu\\SocialNetwork\\Communities\\Filament\\Pages\\Communities' => 'Discover',
             'Liberu\\SocialNetwork\\Discovery\\Filament\\Pages\\Search' => 'Discover',
             'Liberu\\SocialNetwork\\Engagement\\Filament\\Pages\\Engagements' => 'Communicate',
@@ -31,12 +31,12 @@ final class PanelNavigation
             'Liberu\\SocialNetwork\\Feed\\Filament\\Pages\\Entries' => 'Discover',
             'Liberu\\SocialNetwork\\Media\\Filament\\Pages\\Assets' => 'Create',
             'Liberu\\SocialNetwork\\Messaging\\Filament\\Pages\\Conversations' => 'Communicate',
-            'Liberu\\SocialNetwork\\Moderation\\Filament\\Pages\\Reports' => 'Moderation',
+            'Liberu\\SocialNetwork\\Moderation\\Filament\\Pages\\Reports' => 'Insights',
             'Liberu\\SocialNetwork\\Notifications\\Filament\\Pages\\Notifications' => 'Communicate',
-            'Liberu\\SocialNetwork\\Profiles\\Filament\\Pages\\EditProfile' => 'Account & Team',
+            'Liberu\\SocialNetwork\\Profiles\\Filament\\Pages\\EditProfile' => 'Account',
             'Liberu\\SocialNetwork\\Publishing\\Filament\\Pages\\Publications' => 'Create',
-            'Liberu\\SocialNetwork\\SocialCore\\Filament\\Pages\\SocialCoreSettings' => 'Settings',
-            'Liberu\\Foundation\\SessionsDevicesFilament\\Pages\\AccountSecurity' => 'Account & Team',
+            'Liberu\\SocialNetwork\\SocialCore\\Filament\\Pages\\SocialCoreSettings' => 'Account',
+            'Liberu\\Foundation\\SessionsDevicesFilament\\Pages\\AccountSecurity' => 'Account',
             'Liberu\\SocialNetwork\\SocialGraph\\Filament\\Pages\\Blocks' => 'Discover',
             'Liberu\\SocialNetwork\\SocialGraph\\Filament\\Pages\\Lists' => 'Discover',
             'Liberu\\SocialNetwork\\SocialGraph\\Filament\\Pages\\Relationships' => 'Discover',

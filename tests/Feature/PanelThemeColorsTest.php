@@ -18,26 +18,14 @@ function setSiteTheme(string $theme): void
     app()->forgetInstance(ThemeManager::class);
 }
 
-it('admin panel primary color follows the dark site theme', function () {
-    setSiteTheme('dark');
+it('keeps both panels blue on slate whatever the site theme is', function (string $provider, string $siteTheme) {
+    setSiteTheme($siteTheme);
 
-    $colors = (new AdminPanelProvider(app()))->panel(Panel::make())->getColors();
+    $colors = (new $provider(app()))->panel(Panel::make())->getColors();
 
-    expect($colors['primary'])->toBe(Color::Indigo);
-});
-
-it('admin panel primary color follows the default site theme', function () {
-    setSiteTheme('default');
-
-    $colors = (new AdminPanelProvider(app()))->panel(Panel::make())->getColors();
-
-    expect($colors['primary'])->toBe(Color::Amber);
-});
-
-it('app panel primary color follows the dark site theme', function () {
-    setSiteTheme('dark');
-
-    $colors = (new AppPanelProvider(app()))->panel(Panel::make())->getColors();
-
-    expect($colors['primary'])->toBe(Color::Indigo);
-});
+    expect($colors['primary'])->toBe(Color::Blue)
+        ->and($colors['gray'])->toBe(Color::Slate);
+})->with([
+    'admin' => AdminPanelProvider::class,
+    'app' => AppPanelProvider::class,
+])->with(['default', 'dark', 'clear-signal']);

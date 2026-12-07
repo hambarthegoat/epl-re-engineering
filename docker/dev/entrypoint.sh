@@ -37,7 +37,13 @@ if [ ! -d node_modules/.bin ]; then
     npm ci --no-audit --no-fund
 fi
 
-if [ ! -f public/build/manifest.json ]; then
+# public/build/manifest.json is tracked, so its presence alone says nothing:
+# build whenever a file it names is missing (a fresh clone has none of them).
+if ! node -e '
+    const fs = require("fs");
+    const manifest = JSON.parse(fs.readFileSync("public/build/manifest.json", "utf8"));
+    process.exit(Object.values(manifest).every((entry) => fs.existsSync("public/build/" + entry.file)) ? 0 : 1);
+' 2>/dev/null; then
     echo "==> Building theme bundles"
     npm run build
 fi

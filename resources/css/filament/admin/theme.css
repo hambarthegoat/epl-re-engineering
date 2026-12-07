@@ -1,0 +1,26 @@
+/*
+ * Theme for the /admin panel: the members' panel theme (palette, typeface,
+ * top bar, cards, controls) plus what only the back office needs. Its pages
+ * come from the modules' Filament packages, so their views and classes are
+ * scanned for the utilities they use.
+ */
+@import '../app/theme.css';
+
+@source '../../../../modules/*/resources/views';
+@source '../../../../modules/*/src';
+
+@layer components {
+    /* A white rail under the top bar, holding the navigation on every screen. */
+    .fi-body:not(.fi-body-has-top-navigation) .fi-sidebar {
+        @apply lg:border-e lg:border-gray-200/80 lg:bg-white/80 lg:backdrop-blur-lg dark:lg:border-white/10 dark:lg:bg-gray-900/80;
+    }
+
+    /*
+     * On a phone the top bar also carries the global search, so the brand
+     * there keeps only its mark; the open sidebar still shows the full name.
+     */
+    .fi-topbar .sn-brand-name,
+    .fi-topbar .sn-brand-caption {
+        @apply max-sm:hidden;
+    }
+}

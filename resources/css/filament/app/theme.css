@@ -1,0 +1,283 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+
+/*
+ * Theme for the /app panel, and the base of the /admin theme. Filament ships
+ * only the utilities its own views use, so the host's pages, the brand, the
+ * social components and the module page views the host overrides are scanned
+ * here and compiled into the panel's CSS.
+ */
+@source '../../../../app/Filament/App/**/*';
+@source '../../../../resources/views/filament/**/*';
+@source '../../../../resources/views/components/social/**/*';
+@source '../../../../resources/views/vendor/**/*';
+@source '../../../../resources/views/livewire/**/*';
+
+/*
+ * The members' shell: white surfaces on a cool slate canvas with a faint blue
+ * wash at the top, navigation across a white top bar whose active item is a
+ * solid blue pill, rounder controls, and cards that lift off the canvas. The
+ * palettes themselves (blue primary, slate greys) come from AppPanelProvider.
+ */
+@layer components {
+    /*
+     * Plus Jakarta Sans sets a narrow word space (about 0.17em), which runs
+     * short words together at small sizes; widen it to a regular 0.24em.
+     */
+    .fi-body {
+        word-spacing: 0.07em;
+        background-image: linear-gradient(
+            to bottom,
+            color-mix(in oklab, var(--primary-100) 70%, transparent),
+            transparent 26rem
+        );
+        background-repeat: no-repeat;
+    }
+
+    .dark .fi-body {
+        background-image: linear-gradient(
+            to bottom,
+            color-mix(in oklab, var(--primary-900) 35%, transparent),
+            transparent 26rem
+        );
+    }
+
+    .fi-topbar {
+        @apply border-b border-gray-200/80 bg-white/90 shadow-none ring-0 backdrop-blur-lg dark:border-white/10 dark:bg-gray-900/85;
+    }
+
+    /*
+     * Filament hides the brand below lg together with the navigation. The
+     * navigation moves into the menu button there, but the brand stays.
+     */
+    .fi-topbar-start {
+        @apply flex;
+    }
+
+    .fi-topbar-nav-groups {
+        @apply gap-x-1;
+    }
+
+    .fi-topbar-item-btn {
+        @apply rounded-full px-3.5 hover:bg-primary-50 focus-visible:bg-primary-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5;
+
+        & .fi-topbar-item-icon,
+        & .fi-topbar-group-toggle-icon {
+            @apply text-gray-400 dark:text-gray-500;
+        }
+    }
+
+    .fi-topbar-item-label {
+        @apply font-semibold text-gray-600 dark:text-gray-300;
+    }
+
+    .fi-topbar-item.fi-active {
+        & .fi-topbar-item-btn {
+            @apply bg-primary-600 shadow-sm shadow-primary-600/30 hover:bg-primary-600 dark:bg-primary-500 dark:hover:bg-primary-500;
+
+            & .fi-topbar-item-icon,
+            & .fi-topbar-group-toggle-icon {
+                @apply text-white;
+            }
+        }
+
+        & .fi-topbar-item-label {
+            @apply text-white;
+        }
+    }
+
+    /*
+     * The sidebar holds the navigation on small screens here and on every
+     * screen in /admin. Hovering a link tints it blue; the active one stays a
+     * solid blue pill, hovered or not.
+     */
+    .fi-sidebar-item.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+        @apply hover:bg-primary-50 focus-visible:bg-primary-50 dark:hover:bg-white/5 dark:focus-visible:bg-white/5;
+    }
+
+    .fi-sidebar-item.fi-active > .fi-sidebar-item-btn,
+    .fi-sidebar-item.fi-active.fi-sidebar-item-has-url > .fi-sidebar-item-btn {
+        @apply bg-primary-600 hover:bg-primary-600 focus-visible:bg-primary-600 dark:bg-primary-500 dark:hover:bg-primary-500 dark:focus-visible:bg-primary-500;
+
+        & > .fi-icon,
+        & > .fi-sidebar-item-label {
+            @apply font-semibold text-white;
+        }
+
+        & > .fi-sidebar-item-grouped-border > .fi-sidebar-item-grouped-border-part {
+            @apply bg-white;
+        }
+    }
+
+    .fi-sidebar-group-label {
+        @apply text-xs font-semibold tracking-wider text-gray-400 uppercase dark:text-gray-500;
+    }
+
+    .fi-header-heading {
+        @apply font-bold tracking-tight;
+    }
+
+    .fi-btn {
+        @apply rounded-full;
+    }
+
+    .fi-input-wrp {
+        @apply rounded-xl;
+    }
+
+    .fi-section,
+    .fi-ta-ctn {
+        @apply rounded-2xl ring-gray-200/80 dark:ring-white/10;
+    }
+
+    .fi-dropdown-panel {
+        @apply rounded-xl shadow-lg shadow-gray-950/5;
+    }
+
+    /*
+     * Filament sizes each wizard step's text to its own width, so between md
+     * and lg three steps overflow the header and the last one scrolls out of
+     * view. Let the text wrap instead. The selector mirrors Filament's nesting
+     * so it outranks the original rule.
+     */
+    .fi-sc-wizard .fi-sc-wizard-header .fi-sc-wizard-header-step .fi-sc-wizard-header-step-btn .fi-sc-wizard-header-step-text {
+        @apply md:w-auto;
+    }
+
+    .sn-brand {
+        @apply inline-flex h-full items-center gap-2.5;
+    }
+
+    .sn-brand-mark {
+        @apply h-full w-auto shrink-0;
+    }
+
+    .sn-brand-name {
+        @apply text-lg font-bold tracking-tight whitespace-nowrap text-gray-950 dark:text-white;
+    }
+
+    .sn-brand-caption {
+        @apply rounded-full whitespace-nowrap bg-primary-50 px-2 py-0.5 text-xs font-semibold text-primary-700 ring-1 ring-primary-600/15 dark:bg-primary-500/10 dark:text-primary-300 dark:ring-primary-400/20;
+    }
+}
+
+@layer components {
+    .sn-card {
+        @apply rounded-2xl bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04),0_12px_32px_-16px_rgb(37_99_235/0.18)] ring-1 ring-gray-200/80 dark:bg-gray-900 dark:shadow-none dark:ring-white/10;
+    }
+
+    .sn-input {
+        @apply block w-full rounded-xl border-none bg-white px-3 py-2 text-sm text-gray-950 shadow-xs ring-1 ring-gray-950/10 transition placeholder:text-gray-400 focus:ring-2 focus:ring-primary-600 focus:outline-none dark:bg-white/5 dark:text-white dark:ring-white/20 dark:placeholder:text-gray-500 dark:focus:ring-primary-500;
+    }
+
+    .sn-avatar {
+        @apply inline-flex shrink-0 items-center justify-center rounded-full bg-linear-to-br from-primary-400 to-primary-700 font-semibold text-white shadow-xs select-none dark:from-primary-400 dark:to-primary-700;
+    }
+
+    .sn-action {
+        @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-gray-500 transition hover:bg-primary-50 hover:text-primary-700 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:outline-none disabled:opacity-60 dark:text-gray-400 dark:hover:bg-white/5 dark:hover:text-gray-200;
+    }
+
+    .sn-action-active {
+        @apply bg-primary-50 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300;
+    }
+
+    .sn-action-liked {
+        @apply bg-rose-50 text-rose-600 hover:bg-rose-50 hover:text-rose-600 dark:bg-rose-500/10 dark:text-rose-400;
+    }
+
+    /* Keep the author's line breaks and never let a long URL widen the card. */
+    .sn-post-body {
+        @apply break-words whitespace-pre-line;
+    }
+
+    .sn-list {
+        @apply divide-y divide-gray-100 dark:divide-white/5;
+    }
+
+    .sn-list-row {
+        @apply flex items-center gap-3 px-4 py-3 sm:px-5;
+    }
+
+    .sn-meta {
+        @apply text-xs text-gray-500 dark:text-gray-400;
+    }
+
+    /* Home: profile card and links | timeline | people and places. */
+    .sn-home {
+        @apply grid items-start gap-6 lg:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_18rem];
+    }
+
+    .sn-home-side {
+        @apply sticky top-24 hidden gap-4 lg:grid;
+    }
+
+    .sn-home-aside {
+        @apply sticky top-24 hidden gap-4 xl:grid;
+    }
+
+    .sn-profile-cover {
+        @apply h-20;
+        background-image:
+            radial-gradient(circle at 20% 120%, rgb(255 255 255 / 0.22) 0 3.5rem, transparent 3.6rem),
+            radial-gradient(circle at 88% -20%, rgb(255 255 255 / 0.16) 0 4rem, transparent 4.1rem),
+            linear-gradient(135deg, var(--primary-500), var(--primary-700));
+    }
+
+    /* Three counts in one strip: the number above, its label below, never wider than its third. */
+    .sn-stats {
+        @apply grid grid-cols-3 divide-x divide-gray-200/80 rounded-xl bg-gray-50 py-2.5 dark:divide-white/10 dark:bg-white/5;
+    }
+
+    .sn-stat {
+        @apply flex min-w-0 flex-col-reverse items-center gap-0.5 px-1 text-center;
+
+        & dt {
+            @apply max-w-full truncate text-xs font-medium text-gray-500 dark:text-gray-400;
+        }
+
+        & dd {
+            @apply text-lg leading-6 font-bold text-gray-950 tabular-nums dark:text-white;
+        }
+    }
+
+    .sn-side-link {
+        @apply flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-primary-50 hover:text-primary-700 dark:text-gray-200 dark:hover:bg-white/5 dark:hover:text-white;
+
+        & .fi-icon {
+            @apply text-gray-400 transition dark:text-gray-500;
+        }
+
+        &:hover .fi-icon {
+            @apply text-primary-600 dark:text-primary-400;
+        }
+    }
+
+    .sn-tile {
+        @apply flex flex-col items-start gap-2 rounded-xl bg-gray-50 p-3 text-sm font-semibold text-gray-800 ring-1 ring-transparent transition hover:bg-primary-50 hover:text-primary-700 hover:ring-primary-200 dark:bg-white/5 dark:text-gray-200 dark:hover:ring-primary-500/30;
+
+        & .fi-icon {
+            @apply rounded-lg bg-white p-1.5 text-primary-600 shadow-xs dark:bg-gray-900 dark:text-primary-400;
+        }
+    }
+
+    /* Grows with what is typed instead of offering a resize handle. */
+    .sn-composer-input {
+        @apply block max-h-80 min-h-20 w-full resize-none [field-sizing:content] border-none bg-transparent p-1 text-[0.9375rem] text-gray-950 placeholder:text-gray-400 focus:ring-0 focus:outline-none dark:text-white dark:placeholder:text-gray-500;
+    }
+
+    .sn-composer-bar {
+        @apply mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-3 dark:border-white/5;
+    }
+
+    .sn-segmented {
+        @apply inline-flex items-center gap-1 rounded-full bg-white p-1 ring-1 ring-gray-200/80 dark:bg-gray-900 dark:ring-white/10;
+    }
+
+    .sn-segment {
+        @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold text-gray-500 transition hover:text-gray-800 focus-visible:ring-2 focus-visible:ring-primary-600 focus-visible:outline-none dark:text-gray-400 dark:hover:text-white;
+    }
+
+    .sn-segment-active {
+        @apply bg-primary-600 text-white shadow-sm shadow-primary-600/30 hover:text-white dark:bg-primary-500;
+    }
+}

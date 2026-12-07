@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\App\Pages\Home;
 use App\Filament\App\Pages\SetupAccount;
 use App\Models\User;
 use Illuminate\Support\Carbon;
@@ -40,7 +41,8 @@ it('saves profile and team details and completes onboarding', function () {
             'team_name' => 'Analytical Engines',
             'timezone' => 'Europe/London',
         ])
-        ->call('completeSetup');
+        ->call('completeSetup')
+        ->assertRedirect(Home::getUrl(panel: 'app'));
 
     expect($user->fresh()->name)->toBe('Ada Lovelace')
         ->and($user->fresh()->timezone)->toBe('Europe/London')

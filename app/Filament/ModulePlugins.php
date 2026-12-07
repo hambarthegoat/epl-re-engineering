@@ -10,8 +10,14 @@ final readonly class ModulePlugins
 {
     public function __construct(private ModuleRegistry $modules) {}
 
-    /** @return list<Plugin> */
-    public function forPanel(string $panel): array
+    /**
+     * The plugins of every enabled module for a panel, minus the ones the host
+     * replaces with a page of its own.
+     *
+     * @param  list<string>  $superseded  plugin ids to leave out
+     * @return list<Plugin>
+     */
+    public function forPanel(string $panel, array $superseded = []): array
     {
         $plugins = [];
         $resolved = $this->modules->resolve((array) config('modules.enabled', []), (array) config('modules.disabled', []));
@@ -29,6 +35,6 @@ final readonly class ModulePlugins
             }
         }
 
-        return array_values($plugins);
+        return array_values(array_diff_key($plugins, array_flip($superseded)));
     }
 }

@@ -14,9 +14,14 @@ return [
     | using for your application. In general, this value is set for you
     | during installation and will not need to be changed after that.
     |
+    | Livewire, not Inertia: inertiajs/inertia-laravel is not installed, so the
+    | Inertia stack failed every account page (/user/profile, /user/api-tokens,
+    | /teams/{team}) with `Class "Inertia\Inertia" not found`. The Livewire
+    | stack renders the views in resources/views/{profile,api,teams}.
+    |
     */
 
-    'stack' => 'inertia',
+    'stack' => 'livewire',
 
     /*
     |--------------------------------------------------------------------------

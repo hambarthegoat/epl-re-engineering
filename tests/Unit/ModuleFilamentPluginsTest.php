@@ -19,7 +19,15 @@ it('composes enabled admin plugins from module manifests', function () {
 it('composes enabled application plugins from module manifests', function () {
     $ids = collect(app(ModulePlugins::class)->forPanel('app'))->map->getId()->all();
 
-    expect($ids)->toContain('liberu-sessions-devices');
+    expect($ids)->toContain('liberu-sessions-devices')
+        ->toContain('module-social-network-feed-filament');
+});
+
+it('leaves out the plugins a panel supersedes with a host page', function () {
+    $ids = collect(app(ModulePlugins::class)->forPanel('app', ['module-social-network-feed-filament']))->map->getId()->all();
+
+    expect($ids)->toContain('liberu-sessions-devices')
+        ->not->toContain('module-social-network-feed-filament');
 });
 
 /**
